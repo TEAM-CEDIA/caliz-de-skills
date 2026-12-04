@@ -49,19 +49,4 @@ test.describe('humo (genérico, vale para cualquier UI)', () => {
   });
 });
 
-test.describe('flujo completo (CA5)', () => {
-  // TODO (integración, Fase 4): rellenar cuando exista la UI real. Pasos, una vez con ratón
-  // y otra solo con teclado (Tab/Shift+Tab/Enter/Espacio/flechas, sin page.click ni mouse):
-  //   1. Portada: comprobar el título y activar el botón de comenzar.
-  //   2. Nombre: escribir un nombre válido (p. ej. «Ana María»); comprobar que un nombre con
-  //      dígitos o de más de 40 caracteres se rechaza con mensaje; continuar.
-  //   3. Práctica: completar la ronda de práctica y avanzar a la partida real.
-  //   4. Responder las 14 decisiones (escenarios y las 3 Pruebas, incluida la de ordenar
-  //      con teclado), verificando que cada decisión avanza al siguiente paso.
-  //   5. Resultados: verificar el perfil (7 competencias, nivel, casa) y la descarga del JSON.
-  //   6. En cada pantalla, pasar axe (wcag2a/aa/21a/21aa) sin violaciones serious/critical (CA6).
-  // Ratón: locators por rol y click. Teclado: toda interacción con page.keyboard y comprobar
-  // el foco visible con toBeFocused().
-  test.fixme('con ratón: portada → nombre → práctica → 14 decisiones → resultados', async () => {});
-  test.fixme('solo teclado: portada → nombre → práctica → 14 decisiones → resultados', async () => {});
-});
+// El flujo completo (CA5) vive en e2e/flujo.spec.ts.

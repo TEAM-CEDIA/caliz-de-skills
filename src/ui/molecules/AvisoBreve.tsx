@@ -39,18 +39,24 @@ export function AvisoBreve() {
       <h2 id={idTitulo} className={estilos.titulo}>
         Aviso breve sobre tus datos
       </h2>
-      <ul className={estilos.lista}>
-        {PUNTOS.map((p) => (
-          <li key={p.titulo} className={estilos.punto}>
-            <svg className={estilos.icono} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-              <path d={p.icono} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <p>
-              <strong>{p.titulo}:</strong> {p.texto}
-            </p>
-          </li>
-        ))}
-      </ul>
+      <p className={estilos.resumen}>
+        Guardamos tu alias, tus respuestas y tus puntajes solo en este navegador o en el JSON que descargues. No pedimos datos personales.
+      </p>
+      <details className={estilos.detalle}>
+        <summary className={estilos.ver}>Ver el detalle</summary>
+        <ul className={estilos.lista}>
+          {PUNTOS.map((p) => (
+            <li key={p.titulo} className={estilos.punto}>
+              <svg className={estilos.icono} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <path d={p.icono} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <p>
+                <strong>{p.titulo}:</strong> {p.texto}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }

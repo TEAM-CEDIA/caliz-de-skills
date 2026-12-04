@@ -1,0 +1,18 @@
+.pie {
+  display: flex; justify-content: center;
+  padding: 1rem 1rem 2rem;
+  background: var(--piedra-950);
+}
+.enlace {
+  color: var(--texto-suave);
+  font: 500 0.95rem/1.4 var(--fuente-ui);
+  text-decoration: underline; text-underline-offset: 0.2em;
+  padding: 0.5rem 0.75rem; min-height: 44px; display: inline-flex; align-items: center;
+}
+.enlace:hover { color: var(--texto); }
+.aviso {
+  margin: 0; padding: 0.5rem 1rem;
+  background: var(--piedra-800); color: var(--texto-suave);
+  font: 0.875rem/1.4 var(--fuente-ui); text-align: center;
+  border-bottom: 1px solid var(--piedra-600);
+}

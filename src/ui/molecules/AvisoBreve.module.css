@@ -1,5 +1,5 @@
 .aviso {
-  padding: 1rem 1rem 0.25rem;
+  padding: 0.85rem 1rem;
   border: 1px solid rgb(212 166 74 / 26%);
   border-radius: var(--radio);
   background: rgb(11 12 16 / 55%);
@@ -45,4 +45,25 @@
   height: 1.15rem;
   margin-top: 0.1rem;
   color: var(--oro);
+}
+
+.resumen {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--texto-suave);
+}
+
+.detalle { margin-top: 0.35rem; }
+.detalle[open] .lista { padding-top: 0.6rem; }
+
+.ver {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+  font: 600 0.85rem/1.3 var(--fuente-ui);
+  color: var(--oro);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
