@@ -1,0 +1,30 @@
+.carta {
+  position: relative; display: grid; gap: 0.85rem;
+  margin: 0.5rem auto 0; max-width: 44rem; padding: 1.6rem 1.25rem 1.4rem;
+  border-radius: 6px 6px var(--radio-grande) var(--radio-grande);
+  background:
+    radial-gradient(140% 70% at 50% 0%, rgb(255 255 255 / 45%), transparent 60%),
+    linear-gradient(var(--pergamino), var(--pergamino-sombra));
+  color: var(--tinta);
+  box-shadow: 0 0 0 1px var(--quemado), 0 0 0 6px rgb(212 166 74 / 22%), var(--sombra);
+  animation: desplegar 520ms var(--curva);
+}
+@media (min-width: 640px) { .carta { padding: 2.2rem 2.4rem 1.8rem; } }
+.antetitulo { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; margin: 0; font: 700 0.82rem/1.2 var(--fuente-ui); text-transform: uppercase; letter-spacing: 0.12em; color: var(--quemado); }
+.contexto { padding: 0.2rem 0.6rem; border-radius: 999px; border: 1.5px solid var(--quemado); letter-spacing: 0.06em; }
+.titulo { margin: 0; font: 700 clamp(1.5rem, 1.1rem + 2vw, 2.2rem)/1.2 var(--fuente-titulo); color: var(--tinta); text-wrap: balance; }
+.titulo:focus { outline: none; box-shadow: none; }
+.relato { margin: 0; font: 400 clamp(1.15rem, 1.05rem + 0.4vw, 1.3rem)/1.55 var(--fuente-relato); text-wrap: pretty; }
+.relato button { text-decoration-color: var(--quemado); }
+.relato button:hover { background: rgb(90 58 30 / 12%); }
+.relato button:focus-visible { box-shadow: 0 0 0 2px var(--pergamino), 0 0 0 4px var(--llama-azul-profunda); }
+.pie { display: flex; justify-content: flex-end; padding-top: 0.6rem; border-top: 1px dashed rgb(90 58 30 / 45%); }
+.boton { min-height: 52px; font-size: 1.05rem; background: var(--tinta); color: var(--pergamino); }
+.boton:not(:disabled):hover { background: var(--quemado); }
+.boton:focus-visible { box-shadow: 0 0 0 3px var(--pergamino), 0 0 0 6px var(--llama-azul-profunda); }
+@media (max-width: 480px) { .boton { flex: 1; } }
+
+@keyframes desplegar { from { opacity: 0; transform: translateY(14px) rotate(-0.4deg); } to { opacity: 1; transform: none; } }
+@keyframes fundido { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .carta { animation: fundido 240ms linear; } }
+.relato [role="tooltip"] { background: var(--piedra-800); color: var(--texto); border-color: var(--piedra-600); }

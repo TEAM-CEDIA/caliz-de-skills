@@ -45,6 +45,10 @@ export function personaId(nombre: string): Promise<string> {
  */
 export const HASH_FRASE_MAESTRA = 'b338d6f862e2533c3afa16d77ccdc7933f6c89986c540efb6c42af519c2e9c2f';
 
-export async function esFraseMaestra(frase: string): Promise<boolean> {
-  return (await sha256Hex(normalizarNombre(frase))) === HASH_FRASE_MAESTRA;
+/** Verificador de una frase contra un hash (normaliza la frase como un nombre). Permite testear sin la frase real. */
+export function crearVerificadorFrase(hashHex: string): (frase: string) => Promise<boolean> {
+  const esperado = hashHex.toLowerCase();
+  return async (frase) => (await sha256Hex(normalizarNombre(frase))) === esperado;
 }
+
+export const esFraseMaestra: (frase: string) => Promise<boolean> = crearVerificadorFrase(HASH_FRASE_MAESTRA);

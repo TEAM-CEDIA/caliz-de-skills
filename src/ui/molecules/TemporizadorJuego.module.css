@@ -1,0 +1,5 @@
+.reloj {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 0.6rem; border-radius: 999px;
+  background: var(--piedra-800); border: 1px solid var(--piedra-600); color: var(--texto-suave);
+  font: 600 0.95rem/1 var(--fuente-ui); font-variant-numeric: tabular-nums;
+}

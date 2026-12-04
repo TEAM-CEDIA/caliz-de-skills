@@ -1,0 +1,50 @@
+.nodo { display: grid; gap: 1.1rem; }
+.cabecera { display: grid; gap: 0.55rem; }
+.antetitulo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin: 0; }
+.tipo {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 0.1rem 0.7rem; border-radius: 999px;
+  background: var(--oro); color: var(--piedra-950);
+  font: 800 0.78rem/1.2 var(--fuente-ui); text-transform: uppercase; letter-spacing: 0.08em;
+}
+.escenario { color: var(--texto-suave); font: italic 400 1.02rem/1.3 var(--fuente-relato); }
+.enunciado {
+  margin: 0; font: 700 clamp(1.25rem, 1.05rem + 1vw, 1.7rem)/1.3 var(--fuente-ui); letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+.enunciado:focus { outline: none; box-shadow: none; }
+
+.vivo:empty { display: none; }
+.feedback {
+  display: flex; gap: 0.9rem; align-items: flex-start;
+  padding: 1rem 1.1rem; border-radius: var(--radio-grande);
+  background: var(--pergamino); color: var(--tinta);
+  border: 2px solid var(--pergamino-sombra);
+  box-shadow: 0 0 0 4px rgb(212 166 74 / 18%), var(--sombra);
+  animation: surgir 420ms var(--curva);
+}
+.caliz { flex: none; width: 48px; height: 48px; }
+.calizCopa { fill: var(--oro); stroke: var(--quemado); stroke-width: 1.2; }
+.calizLlama { fill: var(--llama-azul-profunda); transform-origin: 24px 20px; animation: chispa 1.6s ease-in-out infinite alternate; }
+.feedbackCuerpo { min-width: 0; }
+.feedbackTitulo { margin: 0 0 0.2rem; font: 700 1rem/1.3 var(--fuente-titulo); letter-spacing: 0.04em; color: var(--quemado); }
+.lineas { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; font: 400 1.18rem/1.45 var(--fuente-relato); }
+
+.siguienteFila { display: flex; justify-content: flex-end; }
+.siguiente { min-height: 52px; min-width: 11rem; font-size: 1.08rem; }
+@media (max-width: 480px) {
+  .siguiente { flex: 1; }
+}
+
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes chispa {
+  from { transform: scale(0.94); }
+  to { transform: scale(1.06); }
+}
+@keyframes fundido { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .feedback { animation: fundido 200ms linear; }
+  .calizLlama { animation: none; }
+}

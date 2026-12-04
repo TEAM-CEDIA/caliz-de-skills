@@ -1,0 +1,43 @@
+{
+  "titulo": "La tetera del equipo",
+  "narrativa": "Lunes, 9:02. La tetera de la oficina amaneció vacía otra vez y alguien dejó una nota en la pizarra: «¿Quién se encarga del café de los viernes?». La pizarra, por si acaso, empezó a brillar un poco. Esto es solo para calentar la varita: no cuenta para nada.",
+  "nodo": {
+    "id": "practica-tetera",
+    "tipo_interaccion": "eleccion_unica",
+    "enunciado": "¿Qué propones para que el café de los viernes no dependa de la suerte?",
+    "opciones": [
+      {
+        "id": "turnos",
+        "texto": "Armar turnos rotativos en un calendario compartido, con un recordatorio el jueves.",
+        "pesos": { "product_mgmt": 1 },
+        "nivel": 4,
+        "feedback": "Un calendario encantado: cada viernes sabe a quién despertar.",
+        "justificacion": "Práctica sin puntuar."
+      },
+      {
+        "id": "encuesta",
+        "texto": "Hacer una encuesta rápida en el canal del equipo para decidir entre todos.",
+        "pesos": { "product_mgmt": 1 },
+        "nivel": 3,
+        "feedback": "La lechuza del canal vuelve cargada de votos.",
+        "justificacion": "Práctica sin puntuar."
+      },
+      {
+        "id": "yo-mismo",
+        "texto": "Traerlo tú este viernes y ya se verá la próxima semana.",
+        "pesos": { "product_mgmt": 1 },
+        "nivel": 2,
+        "feedback": "Accio termo: el viernes huele a café recién hecho.",
+        "justificacion": "Práctica sin puntuar."
+      },
+      {
+        "id": "maquina",
+        "texto": "Proponer una cafetera programable que se encienda sola a las 8:55.",
+        "pesos": { "product_mgmt": 1 },
+        "nivel": 3,
+        "feedback": "Un pequeño autómata con vapor y mucha puntualidad.",
+        "justificacion": "Práctica sin puntuar."
+      }
+    ]
+  }
+}

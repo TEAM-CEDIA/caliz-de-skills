@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      # Quitar --parcial cuando llegue el banco completo.
+      - run: npm run bank:validate -- --parcial
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Construir la imagen
+        run: docker build -t caliz-de-skills:ci .
+      - name: Smoke test (CA10 y CA8, contenedor de solo lectura)
+        run: |
+          set -euo pipefail
+          cid=$(docker run -d --read-only --tmpfs /tmp -p 8080:8080 caliz-de-skills:ci)
+          trap 'docker logs "$cid" || true; docker rm -f "$cid" >/dev/null' EXIT
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:8080/ && break
+            sleep 1
+          done
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)
+          test "$code" = "200" || { echo "GET / devolvió $code"; exit 1; }
+          curl -sI http://127.0.0.1:8080/ | tee headers.txt
+          grep -iq "^content-security-policy:.*default-src 'self'" headers.txt \
+            || { echo "Falta la cabecera CSP"; exit 1; }
+          grep -iq "^content-security-policy:.*frame-ancestors 'none'" headers.txt \
+            || { echo "La CSP no incluye frame-ancestors"; exit 1; }
+          uid=$(docker exec "$cid" id -u)
+          echo "uid del contenedor: $uid"
+          test "$uid" != "0" || { echo "El contenedor corre como root"; exit 1; }

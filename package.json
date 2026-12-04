@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "description": "Diagnóstico orientativo de 7 competencias con escenarios ramificados.",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -40,6 +42,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "fast-check": "4.10.3",
     "globals": "17.14.0",
+    "playwright-core": "1.65.1",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.73.0",

@@ -1,0 +1,223 @@
+.pagina {
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+/* ── Formulario ─────────────────────────────────────────────── */
+
+.rejilla {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.25rem;
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding: 1rem 16px 2.5rem;
+}
+
+.escena {
+  display: grid;
+  place-items: center;
+  height: 176px;
+}
+
+.calizFormulario {
+  --caliz-ancho: 98px;
+}
+
+.panel {
+  position: relative;
+  padding: 1.5rem 1.15rem 1.35rem;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: var(--radio-grande);
+  background: linear-gradient(180deg, rgb(35 39 51 / 90%), rgb(17 19 24 / 94%));
+  box-shadow: var(--sombra), inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+
+.titulo {
+  margin: 0;
+  font: 700 clamp(1.45rem, 6vw, 2rem)/1.15 var(--fuente-titulo);
+  color: var(--pergamino);
+  text-wrap: balance;
+}
+
+.relato {
+  margin: 0.6rem 0 1.4rem;
+  font-family: var(--fuente-relato);
+  font-style: italic;
+  font-size: 1.12rem;
+  line-height: 1.4;
+  color: var(--texto-suave);
+}
+
+.formulario {
+  display: grid;
+  gap: 1rem;
+}
+
+.fallo {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radio);
+  background: rgb(255 90 60 / 12%);
+  border: 1px solid rgb(255 138 110 / 45%);
+  color: #ffc9bb;
+  font-size: 0.92rem;
+}
+
+.acciones {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: stretch;
+  margin-top: 0.25rem;
+}
+
+.lanzar {
+  min-height: 54px;
+  border-radius: 999px;
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 1.02rem;
+  letter-spacing: 0.03em;
+  background: linear-gradient(180deg, var(--llama-blanca), var(--llama-azul));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 70%), 0 8px 26px rgb(124 196 255 / 28%);
+}
+
+.lanzar:focus-visible {
+  box-shadow: var(--foco);
+}
+
+.letraChica {
+  margin: 0;
+  font-size: 0.82rem;
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+@media (min-width: 900px) {
+  .rejilla {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 3rem;
+    min-height: 100dvh;
+    padding-block: 2rem;
+  }
+
+  .escena { height: min(calc(100dvh - 4rem), 640px); }
+  .calizFormulario { --caliz-ancho: clamp(200px, min(22vw, calc((100dvh - 8rem) * 0.52)), 290px); }
+  .panel { padding: 2rem 2rem 1.75rem; max-width: 33rem; }
+}
+
+/* ── Ceremonia ──────────────────────────────────────────────── */
+
+.ceremonia {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.5rem;
+  min-height: 100dvh;
+  padding: 1.5rem 16px 2rem;
+  animation: fundido 300ms ease-out both;
+}
+
+.tituloCeremonia {
+  margin: 0;
+  font-family: var(--fuente-relato);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.4rem, 5vw, 1.9rem);
+  line-height: 1.2;
+  text-align: center;
+  color: var(--pergamino);
+  text-shadow: 0 2px 12px rgb(0 0 0 / 70%);
+}
+
+.altar {
+  --caliz-ancho: clamp(190px, min(60vw, calc((100dvh - 10rem) * 0.5)), 300px);
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  width: 100%;
+}
+
+.altar > * {
+  grid-area: 1 / 1;
+}
+
+/* La trayectoria mide lo mismo que el cáliz: sus % son % del alto del cáliz. */
+.trayectoria {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  animation: trayecto 1500ms cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+.pergaminoVuelo {
+  position: absolute;
+  left: 50%;
+  top: 108%;
+  max-width: 13rem;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 60%));
+  animation: plegar 1500ms cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+.nombreVuelo {
+  display: block;
+  font-family: var(--fuente-relato);
+  font-style: italic;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* La tarjeta aterriza bajo la llama: la boca del cáliz está al 39 % de su alto (1,75 × ancho). */
+.emergente {
+  z-index: 4;
+  margin-top: calc(var(--caliz-ancho) * 1.75 * 0.37);
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  animation: emerger 1100ms cubic-bezier(0.18, 0.85, 0.25, 1) both;
+}
+
+.ceremonia[data-reducido='true'] .emergente {
+  animation: fundido 250ms ease-out both;
+}
+
+@keyframes fundido {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* El centro del pergamino termina en la boca del cáliz (108 % → 39 %). */
+@keyframes trayecto {
+  0% { transform: translate(0, 0); }
+  45% { transform: translate(-16%, -40%); }
+  100% { transform: translate(0, -69%); }
+}
+
+@keyframes plegar {
+  0% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); opacity: 0; }
+  10% { opacity: 1; }
+  45% { transform: translate(-50%, -50%) scale(0.82) rotate(-12deg); }
+  80% { transform: translate(-50%, -50%) scale(0.4) rotate(10deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0.12) rotate(28deg); opacity: 0; }
+}
+
+/* Sale de la llama, sube girando y baja a posarse delante del cáliz. */
+@keyframes emerger {
+  0% { transform: translate(0, -62%) scale(0.06) rotate(-14deg); opacity: 0; }
+  35% { transform: translate(0, -78%) scale(0.45) rotate(7deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ceremonia, .emergente { animation: fundido 200ms ease-out both !important; }
+}

@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+.git
+.github
+.claude
+.env*
+*.log
+reports
+research_notes
+docs
+e2e
+Dockerfile
+.dockerignore

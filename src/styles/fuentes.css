@@ -1,0 +1,8 @@
+/*
+ * Fuentes autoalojadas (R11, licencia OFL) con @fontsource: sin peticiones a terceros.
+ * Cinzel: títulos. IM Fell English: relato y sabor narrativo. Los controles usan --fuente-ui.
+ */
+@import '@fontsource/cinzel/400.css';
+@import '@fontsource/cinzel/700.css';
+@import '@fontsource/im-fell-english/400.css';
+@import '@fontsource/im-fell-english/400-italic.css';

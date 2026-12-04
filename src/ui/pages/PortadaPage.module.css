@@ -1,0 +1,181 @@
+.pagina {
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+.rejilla {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-areas: 'cabecera' 'escena' 'cuerpo';
+  gap: 0.5rem;
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vw, 3rem) 16px 2.5rem;
+}
+
+.cabecera { grid-area: cabecera; text-align: center; }
+.escena { grid-area: escena; }
+.cuerpo { grid-area: cuerpo; text-align: center; }
+
+.antetitulo {
+  margin: 0 0 0.75rem;
+  font: 600 0.75rem/1.3 var(--fuente-ui);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--oro);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: clamp(2.35rem, 9vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: var(--pergamino);
+  text-shadow: 0 2px 0 rgb(0 0 0 / 60%), 0 0 36px rgb(124 196 255 / 30%);
+  text-wrap: balance;
+}
+
+.de {
+  font-weight: 400;
+  font-size: 0.62em;
+  vertical-align: 0.18em;
+  letter-spacing: 0.06em;
+}
+
+.lema {
+  margin: 0.9rem auto 0;
+  max-width: 28rem;
+  font-family: var(--fuente-relato);
+  font-style: italic;
+  font-size: clamp(1.1rem, 3.6vw, 1.35rem);
+  line-height: 1.35;
+  color: var(--texto-suave);
+}
+
+.escena {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(330px, 92vw, 420px);
+  margin-inline: -16px;
+}
+
+.caliz {
+  --caliz-ancho: clamp(168px, 46vw, 220px);
+  position: relative;
+  z-index: 1;
+}
+
+.intro {
+  margin: 0 auto;
+  max-width: 34rem;
+  font-family: var(--fuente-relato);
+  font-size: clamp(1.1rem, 3.4vw, 1.28rem);
+  line-height: 1.5;
+  color: var(--texto);
+  text-wrap: pretty;
+}
+
+/* IM Fell usa cifras antiguas («1o»); los números van en Cinzel, que las tiene alineadas. */
+.num {
+  font-family: var(--fuente-titulo);
+  font-size: 0.88em;
+  font-weight: 700;
+}
+
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.5rem 0 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.datos li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  padding: 0.35rem 0.95rem;
+  border: 1px solid rgb(212 166 74 / 38%);
+  border-radius: 999px;
+  background: rgb(11 12 16 / 72%);
+  font: 500 0.9rem/1.3 var(--fuente-ui);
+  color: var(--texto-suave);
+}
+
+.cifra {
+  font: 700 1.05rem/1 var(--fuente-titulo);
+  color: var(--oro);
+}
+
+.cta {
+  position: relative;
+  min-height: 56px;
+  padding-inline: 1.9rem 1.6rem;
+  border-radius: 999px;
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: 0.04em;
+  color: var(--piedra-950);
+  background: linear-gradient(180deg, var(--llama-blanca) 0%, var(--llama-azul) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 70%), 0 10px 32px rgb(124 196 255 / 32%), 0 0 0 1px rgb(124 196 255 / 50%);
+  isolation: isolate;
+}
+
+.cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #ffffff 0%, #a9dcff 100%);
+  opacity: 0;
+  transition: opacity var(--duracion) var(--curva);
+}
+
+.cta:hover::after { opacity: 1; }
+.cta:focus-visible { box-shadow: var(--foco), 0 10px 32px rgb(124 196 255 / 32%); }
+
+.flecha {
+  width: 1.2em;
+  height: 1.2em;
+  transition: transform var(--duracion) var(--curva);
+}
+
+.cta:hover .flecha { transform: translateX(3px); }
+
+@media (min-width: 960px) {
+  .rejilla {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas: 'cabecera escena' 'cuerpo escena';
+    grid-template-rows: 1fr 1fr;
+    column-gap: 2rem;
+    row-gap: 0;
+    min-height: 100dvh;
+    padding-block: 2rem;
+    align-items: center;
+  }
+
+  .cabecera,
+  .cuerpo { text-align: start; }
+  .cabecera { align-self: end; padding-bottom: 1.75rem; }
+  .cuerpo { align-self: start; }
+  .lema { margin-inline: 0; }
+  .intro { margin-inline: 0; }
+  .datos { justify-content: flex-start; }
+
+  .escena {
+    height: min(calc(100dvh - 4rem), 760px);
+    min-height: 560px;
+    margin-inline: 0;
+  }
+
+  .caliz { --caliz-ancho: clamp(240px, min(24vw, calc((100dvh - 6rem) * 0.52)), 330px); }
+}

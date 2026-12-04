@@ -1,0 +1,155 @@
+/* Carta de stats: marco de oro viejo, interior de piedra con resplandor de llama y pergamino quemado. */
+.carta { width: 100%; max-width: 27rem; display: grid; gap: 0.75rem; justify-items: center; container-type: inline-size; }
+
+.marco {
+  width: 100%;
+  padding: 5px;
+  border-radius: 24px;
+  background:
+    linear-gradient(150deg, #f6dc9a 0%, #9a6a24 18%, #e7c06a 38%, #6b4214 58%, #d4a64a 78%, #f2d38a 100%);
+  box-shadow: 0 0 0 1px #2a1a08, 0 18px 40px rgb(0 0 0 / 55%), 0 0 60px rgb(255 140 40 / 14%);
+}
+
+.interior {
+  position: relative;
+  border-radius: 19px;
+  padding: 1rem 0.9rem 0.8rem;
+  background:
+    radial-gradient(120% 45% at 50% 0%, rgb(255 140 50 / 20%), transparent 65%),
+    radial-gradient(90% 35% at 50% 100%, rgb(47 127 214 / 16%), transparent 70%),
+    linear-gradient(180deg, var(--piedra-800), var(--piedra-900) 60%, var(--piedra-950));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 70%), inset 0 0 0 4px var(--piedra-800), inset 0 0 0 5px rgb(212 166 74 / 40%);
+  overflow: hidden;
+}
+/* Ornamentos de esquina: rombos de oro. */
+.interior::before, .interior::after {
+  content: ''; position: absolute; width: 9px; height: 9px; rotate: 45deg;
+  background: var(--oro); box-shadow: 0 0 6px rgb(255 179 71 / 60%);
+  top: 9px; left: 9px;
+}
+.interior::after { left: auto; right: 9px; }
+
+.cara { display: grid; gap: 0.85rem; animation: aparecer 220ms ease-out; }
+.cara[hidden] { display: none; }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cara { animation-duration: 1ms; } }
+
+/* Cabecera de pergamino quemado */
+.cabecera {
+  display: flex; align-items: center; gap: 0.8rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  color: var(--tinta);
+  background:
+    radial-gradient(130% 120% at 50% 40%, var(--pergamino) 45%, #ead8b0 70%, #c9a46a 92%, #8a5a2a 100%);
+  box-shadow: inset 0 0 14px rgb(90 58 30 / 55%), 0 2px 0 rgb(0 0 0 / 40%);
+}
+.medallon {
+  flex: none; display: grid; place-items: center;
+  padding: 3px; border-radius: 12px;
+  background: linear-gradient(150deg, #f2d38a, #6b4214 55%, #d4a64a);
+  box-shadow: 0 2px 6px rgb(42 31 20 / 45%);
+}
+.medallon svg { display: block; border-radius: 9px; }
+.identidad { min-width: 0; display: grid; gap: 0.2rem; }
+.alias {
+  margin: 0;
+  font: 700 clamp(1.15rem, 6cqi, 1.5rem)/1.1 var(--fuente-titulo);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  color: var(--tinta);
+}
+.casa { margin: 0; display: grid; gap: 0.05rem; }
+.casaEtiqueta { font: italic 400 0.85rem/1.2 var(--fuente-relato); color: var(--quemado); }
+.casaNombre { display: inline-flex; align-items: center; gap: 0.4em; font: 700 0.92rem/1.25 var(--fuente-ui); color: var(--tinta); }
+.casaNombre .gema { box-shadow: 0 0 0 1.5px var(--tinta); }
+.casaNota { margin: -0.35rem 0.15rem 0; font: italic 400 0.95rem/1.35 var(--fuente-relato); color: var(--texto-suave); }
+
+.gema {
+  flex: none; display: inline-block; width: 0.6em; height: 0.6em; rotate: 45deg;
+  background: var(--c); box-shadow: 0 0 0 1.5px var(--piedra-900), 0 0 6px var(--c);
+}
+
+.confianza {
+  margin: 0; justify-self: start;
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  padding: 0.3rem 0.8rem; border-radius: 999px;
+  border: 1px solid rgb(212 166 74 / 45%); background: rgb(0 0 0 / 25%);
+  font: 500 0.78rem/1.3 var(--fuente-ui); color: var(--texto-suave);
+}
+.confianza > span:last-child { display: flex; flex-wrap: wrap; column-gap: 0.45em; }
+.confianza strong { color: var(--texto); font-weight: 700; white-space: nowrap; }
+.confianzaDetalle { white-space: nowrap; }
+
+.seccion { display: grid; gap: 0.5rem; }
+.seccion + .seccion { padding-top: 0.7rem; border-top: 1px solid rgb(212 166 74 / 22%); }
+.titulo {
+  margin: 0; display: flex; align-items: center; gap: 0.6rem;
+  font: 700 0.8rem/1.2 var(--fuente-titulo); letter-spacing: 0.16em; text-transform: uppercase; color: var(--oro);
+}
+.titulo::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgb(212 166 74 / 50%), transparent); }
+
+.fortalezas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.fortalezas li {
+  display: grid; gap: 0.2rem; padding: 0.5rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+  background:
+    radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--c) 14%, transparent), transparent 60%),
+    rgb(255 255 255 / 3%);
+  box-shadow: inset 0 0 0 3px var(--piedra-900), inset 0 0 14px color-mix(in srgb, var(--c) 12%, transparent);
+}
+.fortalezaNombre { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.45em; font: 700 0.88rem/1.25 var(--fuente-ui); color: var(--texto); }
+.fortalezaBanda { margin-inline-start: auto; font: 700 0.78rem/1.2 var(--fuente-titulo); color: var(--pergamino); }
+.fortalezaTexto { font: 400 0.9rem/1.4 var(--fuente-relato); color: var(--texto); }
+.vacio { margin: 0; font: italic 400 0.9rem/1.4 var(--fuente-relato); color: var(--texto-suave); }
+
+/* Próximo hechizo: pergamino enrollado */
+.hechizo {
+  position: relative; display: grid; gap: 0.25rem;
+  padding: 0.75rem 0.9rem 0.8rem;
+  border-radius: 6px;
+  color: var(--tinta);
+  background:
+    linear-gradient(90deg, rgb(138 90 42 / 55%), transparent 6%, transparent 94%, rgb(138 90 42 / 55%)),
+    radial-gradient(120% 140% at 50% 50%, var(--pergamino) 55%, #e6d2a6 85%, #c9a46a 100%);
+  box-shadow: inset 0 0 10px rgb(90 58 30 / 45%), 0 3px 0 rgb(0 0 0 / 35%);
+}
+.hechizoTitulo {
+  margin: 0; font: 700 0.8rem/1.2 var(--fuente-titulo); letter-spacing: 0.16em; text-transform: uppercase; color: var(--quemado);
+}
+.hechizoCompetencia { margin: 0; font: 700 0.95rem/1.3 var(--fuente-ui); color: var(--tinta); }
+.hechizoDesde { font-weight: 500; color: var(--quemado); }
+.hechizoTexto { margin: 0; font: 400 0.98rem/1.42 var(--fuente-relato); color: var(--tinta); }
+
+.pie {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 0.5rem;
+  padding-top: 0.15rem;
+  font: 500 0.72rem/1.3 var(--fuente-ui); letter-spacing: 0.04em; color: var(--texto-suave);
+}
+
+/* Reverso */
+.reversoAlias { margin: 0; text-align: center; font: 700 1.05rem/1.2 var(--fuente-titulo); color: var(--pergamino); overflow-wrap: anywhere; }
+.reverso { display: grid; gap: 0.7rem; }
+.glosario { margin: 0; display: grid; gap: 0.25rem; }
+.glosario dt { font: 700 0.95rem/1.3 var(--fuente-titulo); color: var(--pergamino); margin-top: 0.45rem; }
+.glosario dd { margin: 0; font: 400 0.92rem/1.45 var(--fuente-ui); color: var(--texto); }
+.leyendaEvidencia { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+.leyendaEvidencia li { display: grid; grid-template-columns: 2.4rem 1fr; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--texto-suave); }
+.niveles { margin: 0.3rem 0 0.4rem; padding-inline-start: 1.3rem; display: grid; gap: 0.1rem; }
+.niveles strong { color: var(--pergamino); font-family: var(--fuente-titulo); }
+.nota {
+  margin: 0; padding: 0.6rem 0.75rem; border-radius: 10px;
+  border: 1px dashed rgb(212 166 74 / 45%);
+  font: italic 400 0.92rem/1.4 var(--fuente-relato); color: var(--texto);
+}
+
+.voltear {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  min-height: 44px; padding: 0.5rem 1rem; border-radius: 999px;
+  border: 1px solid var(--piedra-400); background: var(--piedra-800); color: var(--texto);
+  font: 600 0.9rem/1.2 var(--fuente-ui); cursor: pointer;
+}
+.voltear svg { fill: var(--oro); }
+.voltear:hover { border-color: var(--oro); }
+.voltear[aria-pressed='true'] { border-color: var(--oro); background: var(--piedra-700); }

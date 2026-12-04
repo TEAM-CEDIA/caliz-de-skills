@@ -1,0 +1,107 @@
+.llama {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.juego {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  transition: opacity 700ms var(--curva);
+}
+
+.juego[data-visible='false'] {
+  opacity: 0;
+}
+
+/* Aura difusa detrás de las lenguas de fuego. */
+.resplandor {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 2%;
+  height: 42%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(124 196 255 / 55%), rgb(47 127 214 / 18%) 60%, transparent);
+}
+
+.juego[data-tono='roja'] .resplandor {
+  background: radial-gradient(closest-side, rgb(255 120 60 / 60%), rgb(179 38 30 / 22%) 60%, transparent);
+}
+
+.capa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* La base de la llama, en la boca del cáliz. */
+  transform-origin: 50% 39%;
+}
+
+/* Solo la paleta visible reserva capa propia; la oculta queda en pausa. */
+.llama[data-quieta='false'] .juego[data-visible='true'] .capa {
+  will-change: transform;
+}
+
+.juego[data-visible='false'] .capa {
+  animation-play-state: paused !important;
+}
+
+.llama[data-quieta='false'] .exterior {
+  animation: lamer-a 2.1s ease-in-out infinite alternate;
+}
+
+.llama[data-quieta='false'] .media {
+  animation: lamer-b 1.35s ease-in-out infinite alternate;
+}
+
+.llama[data-quieta='false'] .nucleo {
+  animation: latir 0.9s ease-in-out infinite alternate;
+}
+
+.llama[data-quieta='false'] .lenguaIzq {
+  animation: lengua 1.7s ease-out infinite;
+}
+
+.llama[data-quieta='false'] .lenguaDer {
+  animation: lengua 2.3s ease-out infinite 0.8s;
+}
+
+.llama[data-quieta='true'] .lenguaIzq,
+.llama[data-quieta='true'] .lenguaDer {
+  opacity: 0.35;
+}
+
+@keyframes lamer-a {
+  0% { transform: scale(1, 1) skewX(0deg); }
+  25% { transform: scale(0.97, 1.05) skewX(-2.5deg); }
+  55% { transform: scale(1.03, 0.96) skewX(1.8deg); }
+  80% { transform: scale(0.99, 1.07) skewX(-1deg); }
+  100% { transform: scale(1.01, 1.01) skewX(2deg); }
+}
+
+@keyframes lamer-b {
+  0% { transform: scale(1, 1) skewX(1deg); }
+  40% { transform: scale(1.04, 0.95) skewX(-2deg); }
+  70% { transform: scale(0.96, 1.08) skewX(1.5deg); }
+  100% { transform: scale(1.02, 1.02) skewX(-1deg); }
+}
+
+@keyframes latir {
+  0% { transform: scale(1, 1); opacity: 1; }
+  50% { transform: scale(0.94, 1.08); opacity: 0.88; }
+  100% { transform: scale(1.04, 0.95); opacity: 1; }
+}
+
+@keyframes lengua {
+  0% { transform: translateY(6%) scale(0.6, 0.4); opacity: 0; }
+  25% { opacity: 0.85; }
+  100% { transform: translateY(-9%) scale(0.8, 1.1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capa { animation: none !important; will-change: auto; }
+  .juego { transition-duration: 200ms; }
+}

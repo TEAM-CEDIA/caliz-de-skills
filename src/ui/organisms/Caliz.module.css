@@ -1,0 +1,104 @@
+.caliz {
+  position: relative;
+  width: var(--caliz-ancho, 260px);
+  aspect-ratio: 240 / 420;
+  isolation: isolate;
+}
+
+/* Resplandor que ilumina el salón alrededor de la boca. */
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 360%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.haloAzul,
+.haloRojo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: opacity 900ms var(--curva);
+}
+
+.haloAzul {
+  background: radial-gradient(circle, rgb(124 196 255 / 34%) 0%, rgb(47 127 214 / 14%) 22%, rgb(47 127 214 / 5%) 40%, transparent 62%);
+}
+
+.haloRojo {
+  background: radial-gradient(circle, rgb(255 110 60 / 40%) 0%, rgb(200 50 30 / 16%) 22%, rgb(160 30 20 / 6%) 40%, transparent 62%);
+  opacity: 0;
+}
+
+.caliz[data-llama='roja'] .haloAzul { opacity: 0; }
+.caliz[data-llama='roja'] .haloRojo { opacity: 1; }
+
+.caliz[data-quieto='false'] .halo span {
+  animation: respirar 3.2s ease-in-out infinite alternate;
+}
+
+.caliz[data-quieto='false'][data-llama='azul'] .haloRojo,
+.caliz[data-quieto='false'][data-llama='roja'] .haloAzul {
+  animation: none;
+}
+
+@keyframes respirar {
+  from { transform: scale(0.96); }
+  to { transform: scale(1.04); }
+}
+
+.cuerpo {
+  position: absolute;
+  inset: 0;
+}
+
+/* Atenuado: solo la piedra; la llama sigue ardiendo detrás de la tarjeta. */
+.caliz[data-atenuado='true'] .capa {
+  opacity: 0.32;
+}
+
+.capa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: opacity 600ms var(--curva);
+}
+
+/* Reflejos y grabados: dos juegos que se funden según el tono de la llama. */
+.tintaAzul,
+.tintaRoja,
+.gemaAzul,
+.gemaRoja,
+.grabadoAzul,
+.grabadoRojo {
+  transition: opacity 700ms var(--curva);
+}
+
+.grabadoAzul { stroke: #a9dcff; }
+.grabadoRojo { stroke: #ffb38a; opacity: 0; }
+.gemaAzul { fill: var(--llama-azul); }
+.gemaRoja { fill: var(--llama-roja); opacity: 0; }
+.tintaRoja { opacity: 0; }
+
+.caliz[data-llama='roja'] .tintaAzul,
+.caliz[data-llama='roja'] .gemaAzul,
+.caliz[data-llama='roja'] .grabadoAzul {
+  opacity: 0;
+}
+
+.caliz[data-llama='roja'] .tintaRoja,
+.caliz[data-llama='roja'] .gemaRoja,
+.caliz[data-llama='roja'] .grabadoRojo {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo span { animation: none !important; }
+  .haloAzul, .haloRojo, .capa { transition-duration: 200ms; }
+}
