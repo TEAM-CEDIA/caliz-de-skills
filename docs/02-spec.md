@@ -1,6 +1,6 @@
-# Spec v0.1 — El Cáliz de Skills
+# Spec v0.2 — El Cáliz de Skills
 
-> **Estado:** borrador para confirmación (Fase 2). Nada de las Fases 3 y 4 empieza hasta que se apruebe.
+> **Estado:** aprobada el 2026-12-04 con los cambios del §11. Las Fases 3 y 4 están en marcha.
 >
 > **Base de evidencia:** [`docs/01-investigacion.md`](01-investigacion.md). Las referencias `[D#]` apuntan a sus «Decisiones de diseño» y `[Riesgos]`, `[Modelo]` y `[Escala]` a sus secciones. Las notas completas, con citas, están en `research_notes/`.
 
@@ -186,7 +186,7 @@ orientación_j = Σ fracciones de lente j / nº de nodos de lente    // proporci
 interface ResultadoSesion {
   schema: 'caliz.resultado/v1';
   persona: { id: string; nombre: string };
-  consentimiento: { aviso_version: string; vista_individual: boolean };
+  aviso_version: string;                              // versión del aviso breve que la persona vio
   banco_version: string; motor_version: string; semilla: number;
   iniciado_en: string; terminado_en: string;
   respuestas: { escenario_id: string; nodo_id: string; seleccion: Seleccion; duracion_ms: number }[];
@@ -215,60 +215,51 @@ interface ResultsRepository {
 
 **Casa = orientación dominante** («tu lente natural»). Se presenta como preferencia, no como dominio. Agrega las 14 decisiones, así que es más estable que el nivel máximo [D9].
 
-**Nombres de nivel.** Hay dos opciones:
+**Nombres de competencia:** se muestran en inglés, tal cual en la presentación del equipo: AI Engineering, Data Engineering, Data Science & Analytics, Digital Product Engineering, Platform Engineering, Product Design & Management y Applied Research. No se traducen.
 
-| Nivel | Propuesta Cáliz (recomendada) | Propuesta del informe | Verbo |
-|---|---|---|---|
-| L1 | Chispa | Aprendiz curioso/a | Explorando |
-| L2 | Brasa | Primer año | Aplicando |
-| L3 | Llama | Prefecto/a | Consolidando |
-| L4 | Llama Azul | Auror | Liderando |
-| L5 | Fénix | Gran Mago/a | Referente |
+**Nombres de nivel** (decididos):
 
-Recomiendo la propuesta Cáliz por tres razones:
-- es original, neutra en género y sigue la metáfora del cáliz y su llama azul;
-- ninguna etiqueta humilla, porque toda llama empieza en chispa [D12];
-- evita «Auror», que el informe pide consultar con el área legal.
+| Nivel | Nombre | Verbo |
+|---|---|---|
+| L1 | Chispa | Explorando |
+| L2 | Brasa | Aplicando |
+| L3 | Llama | Consolidando |
+| L4 | Llama Azul | Liderando |
+| L5 | Fénix | Referente |
+
+Son originales, neutros en género y siguen la metáfora del cáliz; ninguna etiqueta humilla, porque toda llama empieza en chispa [D12].
 
 **Tarjeta de resultado** (estilo carta de stats):
 - avatar, casa, radar de 7 ejes con la banda sombreada y 7 barras de stat con el icono de evidencia;
 - dos fortalezas observadas, con la conducta concreta, y un «próximo hechizo»: el siguiente paso de formación;
 - se descarga en PNG y en JSON.
 
-**Vista de equipo** [D12]:
-- Por defecto es **agregada**: competencias × bandas, con el número de personas por celda, y se ocultan las celdas con menos de N personas (N lo decide CEDIA).
-- El heatmap **persona × competencia** incluye solo a quienes marcaron `vista_individual`. Va en orden alfabético, sin totales ni ranking, con la opacidad según la evidencia y las celdas «sin evidencia» rayadas.
+**Vista de equipo** [D12], protegida con la frase maestra (§7):
+- Muestra **todas las tarjetas** disponibles, en orden alfabético y sin ranking ni totales.
+- Incluye un heatmap persona × competencia, con la opacidad según la evidencia y las celdas «sin evidencia» rayadas, y una vista agregada competencias × bandas.
 
-**Aviso LOPDP** (art. 12, en lenguaje llano):
-- Qué se guarda: nombre, respuestas, tiempos por decisión y puntajes.
-- Para qué se usa, cuánto tiempo se conserva y quién lo ve.
-- Los derechos y su plazo de respuesta.
-- Que no hay decisiones automatizadas.
-- **Responsable, base legal, plazo de conservación y contacto: por confirmar con el área legal de CEDIA.**
+**Aviso breve** (LOPDP, en lenguaje llano):
+- No se pide ningún dato personal: el nombre puede ser un alias.
+- Qué se guarda: ese nombre, las respuestas, los tiempos por decisión y los puntajes, solo en este navegador o en el JSON que la persona descarga.
+- Quién lo ve: quien tenga la frase maestra en este dispositivo, o la persona a quien se envíe el JSON.
+- No hay decisiones automatizadas. Un botón borra los resultados propios.
 
-## 7. Decisión abierta: cómo se consolidan los resultados del equipo
+## 7. Decisión tomada: consolidación, acceso y hosting
 
-| | (a) MVP local + JSON que el líder consolida | (b) Backend mínimo tras el Keycloak de CEDIA (OIDC) |
-|---|---|---|
-| Flujo | Cada persona descarga su JSON y lo envía. El líder arrastra los archivos a la vista de equipo. | SSO con PKCE. El nombre se toma del claim `name` y el avatar se deriva de él. Se hace POST a la API y el líder, por rol de Keycloak, ve el equipo. |
-| Hosting | Estático: GitHub Pages o el contenedor nginx. | nginx + API mínima + Postgres o SQLite en infraestructura de CEDIA, opcionalmente detrás de la VPN. |
-| Identidad | Nombre escrito, sin verificar; dos homónimos colisionan. | Verificada: se guarda el `sub` y no hay colisiones. |
-| Integridad | Las respuestas se pueden editar. Re-puntuar al importar mitiga solo los puntajes; es aceptable en bajo riesgo. | Se puntúa en el servidor y las claves no viajan al cliente. |
-| LOPDP | Los datos quedan en el dispositivo hasta que se envían, pero el líder igual los trata. Superficie mínima. | Los datos residen en CEDIA, con acceso, retención y supresión centralizados. Probablemente requiere un registro del tratamiento. |
-| Esfuerzo | Bajo, del orden de días. | Medio: cliente de Keycloak, operación de la API, CSP y CORS. |
-| Riesgo | Fricción manual y errores al consolidar. | Depende de infraestructura y del acceso a Keycloak. |
+**Consolidación: (a) local.** Los resultados se guardan dentro de la app como JSON (`LocalStorage`). La vista de equipo junta tres fuentes, sin backend:
+1. los resultados guardados en este navegador, lo que basta si el equipo juega en un dispositivo compartido;
+2. los JSON que el líder importe (arrastrar y soltar);
+3. los JSON que se suban al repo en `public/resultados/`, que se empaquetan en el build y quedan visibles en cualquier dispositivo.
 
-**Descartado: guardar los resultados como texto plano en el repo desde GitHub Pages.**
-- Escribir desde un sitio estático obliga a meter un token en el cliente, que cualquiera puede extraer, o a montar un proxy.
-- Además los datos personales quedarían en GitHub, lo que es una transferencia internacional, y serían públicos si el repo es público.
-- Un servicio serverless de terceros (Cloudflare o Supabase) tiene el mismo problema y añade orígenes a la CSP.
+Al importar o cargar, los puntajes **siempre se recalculan**. El puerto `ResultsRepository` y el contrato HTTP se mantienen para pasar a (b) Keycloak si algún día hace falta.
 
-**Recomendación:**
-1. Implementar **(a) ahora**, con el puerto `ResultsRepository` y el contrato HTTP ya definidos.
-2. Hacer un piloto con el equipo.
-3. Pasar a **(b)** cuando el piloto valide el banco o el equipo supere unas 15 personas.
+**Frase maestra.** La vista de equipo se abre con una frase maestra. En el código solo va su SHA-256, calculado tras normalizarla igual que los nombres (§4), nunca el texto plano. Es una barrera blanda: el repo es público y todo corre en el cliente, lo que se acepta porque no hay datos sensibles.
 
-**Hosting del MVP:** GitHub Pages sirve como demo, pero no permite cabeceras propias. La CSP iría en `<meta>`, sin `frame-ancestors` ni HSTS. Es preferible el contenedor nginx sin root en infraestructura de CEDIA.
+**Repo:** público. Las claves del banco viajan en el bundle; se acepta por ser un diagnóstico de bajo riesgo.
+
+**Hosting: GitHub Pages**, desplegado con GitHub Actions desde `main`.
+- La CSP va en `<meta http-equiv>`, sin `frame-ancestors` ni HSTS, que Pages no permite.
+- La imagen Docker con nginx sin root (§8) se mantiene como alternativa para infraestructura de CEDIA y la valida el CI (CA10).
 
 ## 8. Arquitectura y dependencias
 
@@ -322,19 +313,23 @@ connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; fram
 ## 10. Plan tras la aprobación
 
 1. **Fase 3a:** 3 escenarios de muestra (CEDIA e industria, con formatos variados) más el esquema y el validador, para validar tono y dificultad.
-2. **En paralelo, en sesiones separadas:**
+2. **En paralelo:**
    - dominio, validador y tests (CA1–CA4 y CA11);
    - andamiaje, Docker, nginx y CI (CA6, CA8 y CA10);
    - portada con el cáliz en SVG/canvas (CA9).
 3. **Fase 3b:** banco completo, con 24 escenarios o más y 70 nodos o más, y su revisión por expertos del equipo.
-4. **Fase 4:** integración, e2e, a11y y despliegue.
+4. **Fase 4:** integración, e2e, a11y y despliegue en GitHub Pages.
 
-## Pendiente de tu confirmación
+## 11. Decisiones confirmadas (2026-12-04)
 
-1. La spec en general.
-2. La consolidación: (a) ahora y (b) después.
-3. El hosting: nginx en CEDIA, GitHub Pages como demo, o ambos.
-4. Que la **casa** sea la orientación dominante.
-5. Los nombres de nivel: Chispa → Fénix o los del informe.
-6. Si el repo será público o privado. Con (a), las claves del banco viajan en el bundle.
-7. El nombre de la org de CEDIA en GitHub. `gh` necesita volver a autenticarse.
+| Tema | Decisión |
+|---|---|
+| Spec | Aprobada. |
+| Nombres de competencia | En inglés, tal cual en la presentación del equipo. |
+| Nombres de nivel | Chispa → Brasa → Llama → Llama Azul → Fénix. |
+| Casa | Orientación dominante, presentada como preferencia. |
+| Consolidación | (a) local, con JSON dentro de la app; sin backend (§7). |
+| Acceso al equipo | Frase maestra; solo su hash va en el código. |
+| Hosting | GitHub Pages; Docker como alternativa. |
+| Repo | Público, en la org de CEDIA. |
+| LOPDP | No se piden datos personales; queda un aviso breve. Ya no hace falta confirmar con el área legal. |

@@ -1,0 +1,55 @@
+/* Tokens compartidos. Tema único oscuro: salón de piedra iluminado por el cáliz. */
+:root {
+  color-scheme: dark;
+
+  /* Piedra */
+  --piedra-950: #0b0c10;
+  --piedra-900: #111318;
+  --piedra-800: #181b22;
+  --piedra-700: #232733;
+  --piedra-600: #303542;
+  --piedra-400: #5b6273;
+
+  /* Texto sobre piedra (≥ 4.5:1 sobre --piedra-900) */
+  --texto: #ece8e1;
+  --texto-suave: #b9b3a9;
+
+  /* Pergamino y tinta */
+  --pergamino: #f3e9d2;
+  --pergamino-sombra: #d9c7a0;
+  --quemado: #5a3a1e;
+  --tinta: #2a1f14;
+
+  /* Llamas */
+  --llama-blanca: #eef7ff;
+  --llama-azul: #7cc4ff;
+  --llama-azul-profunda: #2f7fd6;
+  --llama-roja: #ff5a3c;
+  --llama-ambar: #ffb347;
+  --oro: #d4a64a;
+
+  /* Cartas de opción estilo concurso (texto blanco ≥ 4.5:1) */
+  --carta-1: #c2410c;
+  --carta-2: #1d4ed8;
+  --carta-3: #a16207;
+  --carta-4: #15803d;
+  --carta-5: #7e22ce;
+  --carta-6: #0e7490;
+
+  /* Tipografía (autoalojada con @fontsource) */
+  --fuente-titulo: 'Cinzel', 'Times New Roman', serif;
+  --fuente-relato: 'IM Fell English', Georgia, serif;
+  --fuente-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Ritmo */
+  --radio: 12px;
+  --radio-grande: 20px;
+  --sombra: 0 8px 24px rgb(0 0 0 / 45%);
+  --foco: 0 0 0 3px var(--piedra-900), 0 0 0 6px var(--llama-azul);
+  --duracion: 240ms;
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duracion: 0ms; }
+}

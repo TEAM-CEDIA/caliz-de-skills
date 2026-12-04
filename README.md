@@ -19,6 +19,6 @@ Son 14 decisiones de solo selección, tomadas de escenarios ramificados, y la se
 | Fase | Entregable | Estado |
 |---|---|---|
 | 1. Investigación | [docs/01-investigacion.md](docs/01-investigacion.md) · notas con citas en `research_notes/` | ✅ |
-| 2. Spec | [docs/02-spec.md](docs/02-spec.md) | ⏳ Esperando confirmación |
-| 3. Banco de escenarios | `bank/` | — |
-| 4. App | Vite + React + TypeScript + Zod | — |
+| 2. Spec | [docs/02-spec.md](docs/02-spec.md) | ✅ |
+| 3. Banco de escenarios | `bank/` | ⏳ Muestras para validar tono |
+| 4. App | Vite + React + TypeScript + Zod · GitHub Pages | ⏳ En curso |
