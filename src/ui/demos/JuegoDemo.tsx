@@ -1,7 +1,8 @@
 /**
  * Demo de desarrollo (no entra en el build): `npx vite` y abre /demos/juego.html.
- *   ?tipo=zona        → salta a un nodo de ese tipo (eleccion_unica, elegir_k, ordenar,
- *                       secuenciar, presupuesto, zona, mejor_peor)
+ *   ?tipo=conectar    → salta a un nodo de ese tipo (eleccion_unica, elegir_k, ordenar,
+ *                       secuenciar, presupuesto, zona, mejor_peor, conectar, armar, insertar);
+ *                       arriba hay un selector para saltar entre los 10 tipos
  *   ?vista=practica   → la página de práctica
  *   (sin parámetros)  → la partida completa con los 3 escenarios de muestra
  */
@@ -38,6 +39,19 @@ function Fin({ titulo, datos }: { titulo: string; datos: unknown }) {
   );
 }
 
+/** Selector de tipos, solo en la demo: enlaces a ?tipo=… para revisar cada mecánica. */
+function SelectorTipos({ actual }: { actual: TipoInteraccion }) {
+  return (
+    <nav aria-label="Tipos de interacción (demo)" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem 0.9rem', padding: '0.5rem 16px', fontSize: 14 }}>
+      {TIPOS_INTERACCION.map((t) => (
+        <a key={t} href={`?tipo=${t}`} aria-current={t === actual ? 'page' : undefined} style={{ color: t === actual ? '#ffb347' : '#b9b3a9' }}>
+          {t}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 function DemoTipo({ tipo }: { tipo: TipoInteraccion }) {
   const [respuesta, setRespuesta] = useState<ResultadoNodo | null>(null);
   const escenario = banco.escenarios.find((e) => e.nodos.some((n) => n.tipo_interaccion === tipo));
@@ -45,11 +59,14 @@ function DemoTipo({ tipo }: { tipo: TipoInteraccion }) {
   if (!escenario || !nodo) return <Fin titulo={`No hay nodos de tipo ${tipo}`} datos={null} />;
   if (respuesta) return <Fin titulo="Respuesta (demo)" datos={respuesta} />;
   return (
+    <>
+    <SelectorTipos actual={tipo} />
     <MarcoJuego prueba={2} decision={5} totalDecisiones={14} claveDecision={nodo.id}>
       <GlosarioContexto value={escenario.glosario ?? []}>
         <NodoInteractivo key={nodo.id} nodo={nodo} antetitulo={escenario.titulo} onResponder={setRespuesta} />
       </GlosarioContexto>
     </MarcoJuego>
+    </>
   );
 }
 

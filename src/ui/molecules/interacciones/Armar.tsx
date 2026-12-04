@@ -283,7 +283,9 @@ export function Armar({ nodo, onConfirmar, deshabilitado, etiquetadoPor }: Props
                   />
                 ) : (
                   <span className={estilos.flFijo}>
-                    <TextoConGlosario texto={p.etiqueta ?? ''} interactivo={false} />
+                    <span>
+                      <TextoConGlosario texto={p.etiqueta ?? ''} interactivo={false} />
+                    </span>
                   </span>
                 )}
               </li>

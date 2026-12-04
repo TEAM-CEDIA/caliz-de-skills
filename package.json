@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "bank:validate": "node --import tsx scripts/validar-banco.ts",
     "bank:schema": "node --import tsx scripts/generar-schema.ts",
+    "bank:muestras": "node --import tsx scripts/generar-muestras.ts",
     "e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run bank:validate"
   },

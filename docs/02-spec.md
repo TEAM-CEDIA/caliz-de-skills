@@ -1,6 +1,6 @@
-# Spec v0.2 — El Cáliz de Skills
+# Spec v0.3 — El Cáliz de Skills
 
-> **Estado:** aprobada el 2026-12-04 con los cambios del §11. Las Fases 3 y 4 están en marcha.
+> **Estado:** v0.2 aprobada el 2026-12-04 con los cambios del §11. La v0.3 (§12) suma 3 formatos manipulativos (`conectar`, `armar` e `insertar`, motor 1.1.0) y límites de legibilidad; queda pendiente de aprobación. Las Fases 3 y 4 están en marcha.
 >
 > **Base de evidencia:** [`docs/01-investigacion.md`](01-investigacion.md). Las referencias `[D#]` apuntan a sus «Decisiones de diseño» y `[Riesgos]`, `[Modelo]` y `[Escala]` a sus secciones. Las notas completas, con citas, están en `research_notes/`.
 
@@ -30,7 +30,7 @@ Construir un diagnóstico **orientativo y de bajo riesgo** para el equipo de IA 
 | R6 | El feedback inmediato comenta la **lente** elegida, nunca la calidad. Dos opciones de la misma lente con distinto nivel llevan feedback de la misma valencia. El validador rechaza «correcto», «incorrecto», «error», «mal» y otros similares. | [D11] |
 | R7 | Antes de la Prueba 1 hay **1 nodo de práctica sin puntuar** que enseña los formatos y baja la ansiedad. | [Riesgos], ITC/ATP 1.22 |
 | R8 | La jerga periférica va en un tooltip y se marca con `lang="en"`. La jerga que forma parte del constructo no se define. | [Riesgos], WCAG 3.1.2 |
-| R9 | Accesibilidad: WCAG 2.1 AA como mínimo (meta 2.2 AA), teclado completo, alternativa a cada arrastre (botones subir/bajar), objetivos de al menos 24×24 px y `prefers-reduced-motion`. | Brief, [Riesgos] |
+| R9 | Accesibilidad: WCAG 2.1 AA como mínimo (meta 2.2 AA), teclado completo, alternativa a cada arrastre (botones subir/bajar; «tomar y colocar» con toque o Enter en conectar y armar; radios nativos en insertar), objetivos de al menos 24×24 px y `prefers-reduced-motion`. | Brief, [Riesgos], WCAG 2.5.7 |
 | R10 | La puntuación es una función **pura y versionada**: sin reloj ni azar y recalculable desde el JSON de respuestas. | Brief, Norma 6.8 |
 | R11 | Sin analítica ni peticiones a terceros. Las fuentes van autoalojadas (Cinzel e IM Fell English, OFL). | Brief |
 | R12 | Los assets son originales. Ningún término acuñado por la saga se usa como etiqueta fija de la UI (ver §6). Los guiños puntuales de hechizos sí se permiten. | Brief, [Escala → Nombres] |
@@ -43,13 +43,14 @@ Zod es la fuente de verdad. El JSON Schema se genera con `z.toJSONSchema()` en `
 type Competencia = 'ai' | 'data_eng' | 'data_sci' | 'product_eng' | 'platform' | 'product_mgmt' | 'research';
 type Pesos = Record<Competencia, number>;     // [0,1]; exactamente una = 1 (la lente); las demás ≤ 0,5
 type Nivel = 1 | 2 | 3 | 4 | 5;
-type TipoInteraccion = 'eleccion_unica' | 'elegir_k' | 'ordenar' | 'presupuesto' | 'zona' | 'mejor_peor' | 'secuenciar';
+type TipoInteraccion = 'eleccion_unica' | 'elegir_k' | 'ordenar' | 'presupuesto' | 'zona' | 'mejor_peor' | 'secuenciar'
+                     | 'conectar' | 'armar' | 'insertar';          // v0.3
 
 interface Banco { version: string; escenarios: Escenario[] }
 
 interface Escenario {
   id: string; version: string; titulo: string;
-  narrativa: string;                         // ≤ 80 palabras
+  narrativa: string;                         // ≤ 50 palabras en ≤ 3 oraciones (regla 7)
   contexto: 'cedia' | 'industria';
   competencias_objetivo: Competencia[];      // 2–3; la primera es la principal
   nodo_inicial: string;
@@ -59,21 +60,36 @@ interface Escenario {
 }
 
 interface Nodo {
-  id: string; tipo_interaccion: TipoInteraccion; enunciado: string;
+  id: string; tipo_interaccion: TipoInteraccion;
+  enunciado: string;                         // ≤ 15 palabras, una sola pregunta (regla 7)
   opciones: Opcion[];                        // 3–6
   k?: number;                                // elegir_k (por defecto 2)
   presupuesto?: number;                      // presupuesto (por defecto 10 puntos)
   clave_orden?: string[];                    // secuenciar (obligatoria); en ordenar, por defecto el nivel descendente
-  diagrama?: { asset: string; zonas: { opcion_id: string; forma: Forma }[] };   // zona
+  diagrama?: { ancho: number; alto: number;  // zona: SVG dibujado desde datos, sin assets
+               cajas: { id: string; etiqueta: string; x: number; y: number; w: number; h: number; opcion_id?: string }[];
+               flechas: { de: string; a: string; etiqueta?: string }[] };
+  destinos?: { id: string; etiqueta: string }[];   // conectar: columna derecha (2–5)
+  clave_conexion?: Record<string, string>;   // conectar: id de opción → id de destino (varias opciones pueden ir al mismo)
+  flujo?: PasoFlujo[];                       // armar e insertar: pipeline lineal de 3–7 pasos
+  pieza?: string;                            // insertar: la pieza que se mete en el flujo
   siguiente_nodo?: string;
   requiere_validacion_experto?: boolean;
 }
 
+interface PasoFlujo {
+  id: string;
+  etiqueta?: string;                         // paso fijo (obligatoria salvo en los huecos de armar)
+  clave?: string;                            // armar: el paso es un HUECO sin etiqueta; clave = id de la pieza que va ahí
+  opcion_id?: string;                        // insertar: meter la pieza justo DESPUÉS de este paso es esa opción
+}
+
 interface Opcion {
-  id: string; texto: string;
+  id: string;
+  texto: string;                             // ≤ 12 palabras, una idea (regla 7)
   pesos: Pesos;                              // lente = la competencia con peso 1
-  nivel: Nivel;                              // solidez de la decisión dentro de su lente
-  siguiente_nodo?: string;                   // ramificación: solo en eleccion_unica, zona y mejor_peor (según la «mejor»)
+  nivel: Nivel;                              // solidez de la decisión dentro de su lente (en los tipos con clave, centralidad)
+  siguiente_nodo?: string;                   // ramificación: solo en eleccion_unica, zona, insertar y mejor_peor (según la «mejor»)
   feedback: string;                          // una línea lúdica, sin juicio de calidad
   justificacion: string;                     // razón experta, para el informe
 }
@@ -83,7 +99,11 @@ interface Opcion {
 
 - **Nodo de lente:** sus opciones tienen 2 lentes distintas o más. Aportan **orientación** y nivel.
 - **Nodo de lente fija:** todas sus opciones comparten la lente. Aportan solo **nivel**.
-  - `ordenar` y `secuenciar` siempre son de lente fija y sus opciones tienen pesos idénticos [D3].
+  - Los **tipos con clave** (`ordenar`, `secuenciar`, `conectar` y `armar`) siempre son de lente fija y sus opciones tienen pesos idénticos [D3]: la evidencia es del nodo y sale de la concordancia con la clave experta. En ellos el `nivel` de cada opción no puntúa (salvo en `ordenar` sin `clave_orden`); documenta qué tan central es la pieza y mantiene la regla 4.
+- **Tipos manipulativos (v0.3).** Más manos y menos lectura; cada arrastre tiene alternativa por toque y teclado (R9):
+  - `conectar`: dos columnas; se une cada pieza de la izquierda (síntoma, señal, componente) con un destino de la derecha (causa, prueba, responsable). Se arrastra la pieza hasta el destino (se dibuja el hilo) o se toca la pieza y luego el destino; con teclado, Enter en la pieza y Enter en el destino.
+  - `armar`: un pipeline con huecos y una bandeja con más piezas que huecos (distractores). Se arrastra o se toca y coloca; una pieza puesta se puede mover a otro hueco o devolver a la bandeja.
+  - `insertar` («repara el flujo»): un pipeline completo y una pieza (p. ej. una load test o un quality check) que se mete en un punto. Cada punto es una opción con su propia lente y nivel, como en `zona`, y puede ramificar. Se arrastra la pieza a un ＋ o se elige el punto como radio nativo.
 
 **Reglas del validador** (`npm run bank:validate`; el script sale con código distinto de 0 si falla cualquiera):
 
@@ -95,10 +115,14 @@ interface Opcion {
    - 24 escenarios o más y 70 nodos o más;
    - cada competencia es la principal en 3 escenarios o más;
    - el 30 % de los nodos o más son de lente fija, como reserva para la Prueba 3.
-6. Mezcla de formatos [D3]:
-   - `eleccion_unica` está entre el 40 % y el 60 % de los nodos;
-   - cada uno de los otros 6 tipos aparece al menos 3 veces.
-7. La narrativa tiene 80 palabras o menos y el feedback no contiene términos de juicio (R6).
+6. Mezcla de formatos [D3] (v0.3):
+   - `eleccion_unica` está entre el 30 % y el 50 % de los nodos (antes 40–60 %: con 10 formatos y la meta de menos texto, la carta deja de ser la mayoría);
+   - cada uno de los otros 9 tipos aparece al menos 3 veces;
+   - cada escenario tiene al menos un nodo **manipulativo**, es decir, que no sea de cartas (`eleccion_unica`, `elegir_k`, `mejor_peor`).
+7. Legibilidad (v0.3; ver [guía de redacción](05-guia-redaccion.md)):
+   - la narrativa tiene 50 palabras o menos, en 3 oraciones o menos;
+   - cada enunciado tiene 15 palabras o menos y cada opción, 12 o menos;
+   - el feedback no contiene términos de juicio (R6).
 8. Factibilidad: existen 500 sesiones distintas o más que cumplen el blueprint del §4.2.
 9. Duración: en el percentil 95 de las sesiones, la lectura (a 200 palabras por minuto) más la sobrecarga por formato suman 10,5 minutos o menos.
 10. Reporte: se listan los ítems con `requiere_validacion_experto`.
@@ -155,6 +179,9 @@ Cada respuesta genera **evidencias de nivel** `{pesos, nivel, crédito}` y una *
 | mejor_peor | la mejor (pesos, nivel, 0,5) y la peor (pesos, 6 − nivel, 0,5) | la lente de la mejor |
 | presupuesto | cada opción, con crédito pᵢ/P | las lentes, en proporción pᵢ/P |
 | ordenar, secuenciar | pesos del nodo; nivel = 1 + 4·(1 − d), donde d es la distancia de Kendall normalizada a la clave (crédito parcial) | `null` |
+| insertar (v0.3) | el punto elegido, con crédito 1 (como zona) | la lente del punto |
+| conectar (v0.3) | pesos del nodo; nivel = 1 + 4·a, donde a es la fracción de piezas unidas al destino de la clave (crédito parcial) | `null` |
+| armar (v0.3) | pesos del nodo; nivel = 1 + 4·a, donde a promedia por hueco 1 (la pieza de la clave), 0,5 (una pieza de la clave en otro hueco: sabe *qué* va, no *dónde*) o 0 (un distractor) | `null` |
 
 **Acumulación por competencia *j*** [Modelo]. Es una contracción normal-normal, en el espíritu del estimador de Kelley:
 
@@ -174,6 +201,8 @@ orientación_j = Σ fracciones de lente j / nº de nodos de lente    // proporci
 ```
 
 **Ejemplo:** n = 3 y L̄ = 4,5 dan μ = 3,94, sd = 0,46 y banda L3–L4, con evidencia «media».
+
+**Motor 1.1.0 (v0.3).** Suma las tres filas nuevas de la tabla; las constantes μ₀, σ, τ₀ y los umbrales no cambian, así que un resultado con solo los 7 tipos originales puntúa igual que con el motor 1.0.0. Las respuestas muy rápidas se marcan desde 6 s en `conectar` y `armar` y desde 3 s en `insertar`.
 
 **Reglas de interpretación:**
 - Elegir otra lente **no baja** el nivel; solo deja de aportar evidencia. Si falta evidencia, se dice «aún sin evidencia», no «nivel bajo».
@@ -302,7 +331,7 @@ connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; fram
 | CA2 | En 1000 sesiones simuladas, con semillas y respuestas aleatorias e **incluida la replanificación de la Prueba 3**, siempre hay 14 decisiones, de 4 a 6 escenarios y 3 Pruebas. Ninguna competencia tiene menos de 3 oportunidades ni menos de 2 escenarios. | Test de propiedad con fast-check |
 | CA3 | El mismo nombre normalizado produce el mismo `personaId` y el mismo avatar. «  Ana   María » ≡ «ana maría» y «Ｊｕａｎ» ≡ «juan». Se rechazan dígitos, símbolos y más de 40 caracteres. | Tests unitarios y de propiedad |
 | CA4 | `puntuar(banco, r.respuestas)` da exactamente `r.puntajes`, tanto en exportaciones como en vectores dorados (incluido el ejemplo 3,94 / 0,46). No hay reloj ni azar en `src/domain`. | Tests unitarios y regla de lint |
-| CA5 | El flujo e2e portada → nombre → práctica → 14 decisiones → resultados funciona con ratón y **solo con teclado**. | Playwright |
+| CA5 | El flujo e2e portada → nombre → práctica → 14 decisiones → resultados funciona con ratón (con arrastres reales en conectar, armar e insertar) y **solo con teclado**; axe se pasa en cada formato. | Playwright |
 | CA6 | axe no reporta violaciones *serious* ni *critical* en ninguna pantalla. `tsc --noEmit` y `eslint --max-warnings 0` quedan limpios. | CI |
 | CA7 | La sesión dura 12 minutos o menos: el percentil 95 estimado es de 10,5 minutos o menos (regla 9), y luego se mide en el piloto. | Validador y piloto |
 | CA8 | Cero peticiones a otros orígenes. Se prohíben `dangerouslySetInnerHTML` e `innerHTML`. La CSP está presente en las respuestas de nginx. | Playwright y lint |
@@ -333,3 +362,13 @@ connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; fram
 | Hosting | GitHub Pages; Docker como alternativa. |
 | Repo | Público, en la org de CEDIA. |
 | LOPDP | No se piden datos personales; queda un aviso breve. Ya no hace falta confirmar con el área legal. |
+
+## 12. Cambios v0.3 (2026-12-04, pendientes de aprobación)
+
+| Tema | Cambio | Por qué |
+|---|---|---|
+| Formatos | `conectar`, `armar` e `insertar` (§3, §4.3). Motor 1.1.0. | Las preguntas se sentían pesadas y con demasiado texto en cartas. |
+| Regla 6 | `eleccion_unica` entre 30 % y 50 %; al menos un nodo manipulativo por escenario. | Con 10 formatos, la carta deja de ser la base dominante. |
+| Regla 7 | Narrativa ≤ 50 palabras en ≤ 3 oraciones; enunciado ≤ 15; opción ≤ 12. | Bajar la carga cognitiva; guía en [`05-guia-redaccion.md`](05-guia-redaccion.md). |
+| Banco de muestra | Los 3 escenarios y la práctica, reescritos (banco 0.2.0); vista legible generada con `npm run bank:muestras`. | Validar el tono nuevo antes de escribir el banco completo. |
+| Compatibilidad | Los resultados guardados con el banco 0.1.0 responden nodos que cambiaron o ya no existen: al cargarlos se descartan. | El banco de muestra no es definitivo; no hay resultados en `resultados/`. |

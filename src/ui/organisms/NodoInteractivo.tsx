@@ -52,6 +52,16 @@ const ETIQUETA_TIPO: Record<TipoInteraccion, string> = {
   insertar: 'Repara el flujo',
 };
 
+/** Textos que la persona ve en la interacción (opciones, destinos, pasos y pieza), para los chips del glosario. */
+function textosVisibles(nodo: Nodo): string[] {
+  return [
+    ...nodo.opciones.map((o) => o.texto),
+    ...(nodo.destinos ?? []).map((d) => d.etiqueta),
+    ...(nodo.flujo ?? []).flatMap((p) => (p.etiqueta ? [p.etiqueta] : [])),
+    ...(nodo.pieza ? [nodo.pieza] : []),
+  ];
+}
+
 interface Props {
   nodo: Nodo;
   /** Se llama al pulsar «Siguiente», tras ver el feedback. */
@@ -106,7 +116,7 @@ export function NodoInteractivo({ nodo, onResponder, onConfirmado, etiquetaSigui
         <h2 className={estilos.enunciado} id={`${id}-e`} ref={titulo} tabIndex={-1}>
           <TextoConGlosario texto={nodo.enunciado} />
         </h2>
-        <ChipsGlosario textos={nodo.opciones.map((o) => o.texto)} excluir={[nodo.enunciado]} />
+        <ChipsGlosario textos={textosVisibles(nodo)} excluir={[nodo.enunciado]} />
       </header>
 
       <Interaccion nodo={nodo} onConfirmar={confirmar} deshabilitado={resultado !== null} etiquetadoPor={`${id}-e`} />

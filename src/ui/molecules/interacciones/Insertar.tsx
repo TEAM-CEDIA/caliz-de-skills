@@ -43,6 +43,7 @@ function PiezaArrastrable({ texto, deshabilitado, colocada }: { texto: string; d
         ref={setNodeRef}
         {...listeners}
         className={estilos.inPieza}
+        data-arrastrable="pieza"
         data-arrastrando={isDragging || undefined}
         data-colocada={colocada || undefined}
         aria-hidden="true"
@@ -150,7 +151,9 @@ export function Insertar({ nodo, onConfirmar, deshabilitado, etiquetadoPor }: Pr
               const items = [
                 <li key={p.id} className={estilos.flPaso}>
                   <span className={estilos.flFijo}>
-                    <TextoConGlosario texto={p.etiqueta ?? ''} interactivo={false} />
+                    <span>
+                      <TextoConGlosario texto={p.etiqueta ?? ''} interactivo={false} />
+                    </span>
                   </span>
                 </li>,
               ];
@@ -183,7 +186,7 @@ export function Insertar({ nodo, onConfirmar, deshabilitado, etiquetadoPor }: Pr
       <BarraConfirmar
         listo={elegida !== undefined}
         deshabilitado={deshabilitado}
-        pista={elegida ? `Elegiste: ${opcionDe.get(elegida)?.texto ?? ''}.` : 'Aún no metes la pieza.'}
+        pista={elegida ? `Elegiste: ${(opcionDe.get(elegida)?.texto ?? '').replace(/[.…]+$/u, '')}.` : 'Aún no metes la pieza.'}
         onConfirmar={() => elegida && onConfirmar({ tipo: 'insertar', opcion: elegida })}
       />
     </div>
