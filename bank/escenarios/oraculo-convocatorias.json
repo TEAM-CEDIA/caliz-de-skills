@@ -1,57 +1,60 @@
 {
   "id": "oraculo-convocatorias",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "titulo": "El Oráculo de las Convocatorias",
-  "narrativa": "Un piloto de asistente con IA responde dudas de investigadores sobre las convocatorias de financiamiento que publica CEDIA. Funciona con RAG sobre las bases en PDF. En la demo ante el comité, alguien pregunta por la fecha de cierre y el Oráculo responde, muy seguro… una fecha que no aparece en ningún documento. El comité no cancela el piloto, pero quiere un plan antes del lunes.",
+  "narrativa": "Un chatbot con RAG responde dudas sobre las convocatorias de CEDIA. En la demo, el Oráculo inventa una fecha de cierre que no está en ningún PDF. El comité mantiene el piloto, pero pide un plan para el lunes.",
   "contexto": "cedia",
   "competencias_objetivo": ["ai", "data_eng", "product_mgmt"],
   "nodo_inicial": "primera-jugada",
   "glosario": [
-    { "termino": "RAG", "definicion": "Retrieval-Augmented Generation: el modelo responde a partir de fragmentos de documentos que un buscador le entrega." },
-    { "termino": "chunk", "definicion": "Fragmento de un documento que se indexa y se recupera por separado." }
+    { "termino": "RAG", "definicion": "Retrieval-Augmented Generation: el modelo responde con fragmentos (chunks) que un buscador le entrega." },
+    { "termino": "chunks", "definicion": "Fragmentos de un documento que se indexan y se recuperan por separado." },
+    { "termino": "eval set", "definicion": "Preguntas reales con su respuesta esperada, para medir el sistema antes y después de cada cambio." },
+    { "termino": "Faithfulness", "definicion": "Qué parte de lo que dice el modelo está respaldada por los chunks recuperados." },
+    { "termino": "schema", "definicion": "Forma esperada de los datos: qué campos hay, de qué tipo y con qué formato." }
   ],
   "requiere_validacion_experto": true,
   "nodos": [
     {
       "id": "primera-jugada",
       "tipo_interaccion": "eleccion_unica",
-      "enunciado": "¿Cuál es la mejor primera jugada?",
+      "enunciado": "Coordinas el plan. ¿Qué harías primero?",
       "opciones": [
         {
           "id": "set-evaluacion",
-          "texto": "Armar un set de 40 preguntas reales con su respuesta y su fuente, y medir cuántas respuestas están respaldadas antes de cambiar nada.",
+          "texto": "Armar un eval set con 40 preguntas reales y medir.",
           "pesos": { "ai": 1 },
           "nivel": 4,
           "siguiente_nodo": "tablero-piloto",
           "feedback": "Accio evidencia: primero el termómetro, después la fiebre.",
-          "justificacion": "Sin un set de evaluación no hay forma de saber si un cambio mejora la fidelidad. Medir antes de intervenir es la práctica base para sistemas RAG."
+          "justificacion": "Sin un eval set no se sabe si un cambio mejora la fidelidad. Medir antes de intervenir es la práctica base en RAG."
         },
         {
           "id": "modelo-grande",
-          "texto": "Cambiar a un modelo más grande y añadir al prompt: «responde solo con información de los documentos».",
+          "texto": "Cambiar a un modelo más grande y endurecer el prompt.",
           "pesos": { "ai": 1 },
           "nivel": 2,
           "siguiente_nodo": "tablero-piloto",
-          "feedback": "Hechizo de refuerzo lanzado sobre el prompt; el Oráculo promete portarse.",
-          "justificacion": "Puede reducir alucinaciones, pero sin medición no se comprueba, y no ayuda si el contexto recuperado nunca contuvo la fecha."
+          "feedback": "Hechizo de refuerzo sobre el prompt; el Oráculo promete portarse.",
+          "justificacion": "Puede bajar las alucinaciones, pero sin medir no se comprueba y no ayuda si el chunk recuperado nunca tuvo la fecha."
         },
         {
           "id": "revisar-recuperacion",
-          "texto": "Ver qué fragmentos recuperó el sistema para esa pregunta: si la tabla de fechas del PDF se perdió al extraer el texto, arreglar la extracción.",
+          "texto": "Ver qué chunks recuperó el RAG para esa pregunta.",
           "pesos": { "data_eng": 1, "ai": 0.5 },
           "nivel": 4,
-          "siguiente_nodo": "causa-raiz",
+          "siguiente_nodo": "pipeline-ingesta",
           "feedback": "Revelio sobre el pipeline: a ver qué se tragó el Oráculo.",
-          "justificacion": "Muchas alucinaciones en RAG nacen en la recuperación: tablas mal extraídas o chunks partidos. Mirar el contexto recuperado separa un fallo de recuperación de uno de generación."
+          "justificacion": "Muchas alucinaciones en RAG nacen en la recuperación: tablas mal extraídas o chunks partidos. Mirar el contexto separa un fallo de recuperación de uno de generación."
         },
         {
           "id": "reindexar",
-          "texto": "Volver a indexar todos los PDF esta noche con chunks más pequeños, para que el buscador encuentre más detalle.",
+          "texto": "Reindexar todos los PDF esta noche con chunks más pequeños.",
           "pesos": { "data_eng": 1, "ai": 0.5 },
           "nivel": 2,
-          "siguiente_nodo": "causa-raiz",
+          "siguiente_nodo": "pipeline-ingesta",
           "feedback": "Reindexado exprés: la biblioteca entera vuelve a sus estantes.",
-          "justificacion": "Reindexar sin diagnóstico cambia el síntoma sin entender la causa; chunks más pequeños pueden incluso partir peor las tablas."
+          "justificacion": "Reindexar sin diagnóstico cambia el síntoma sin entender la causa; chunks más pequeños pueden partir peor las tablas."
         }
       ]
     },
@@ -59,12 +62,12 @@
       "id": "tablero-piloto",
       "tipo_interaccion": "elegir_k",
       "k": 2,
-      "enunciado": "El set de evaluación está listo. ¿Qué 2 indicadores pones en el tablero del piloto?",
+      "enunciado": "El eval set está listo. ¿Qué 2 métricas pones en el dashboard?",
       "siguiente_nodo": "reparto-esfuerzo",
       "opciones": [
         {
           "id": "fidelidad",
-          "texto": "Fidelidad: porcentaje de afirmaciones respaldadas por los fragmentos recuperados.",
+          "texto": "Faithfulness: afirmaciones respaldadas por los chunks.",
           "pesos": { "ai": 1 },
           "nivel": 4,
           "feedback": "Lumos sobre cada afirmación: ¿de qué párrafo salió?",
@@ -72,31 +75,31 @@
         },
         {
           "id": "exactitud",
-          "texto": "Exactitud: respuestas que coinciden con la respuesta esperada del set.",
+          "texto": "Accuracy contra las respuestas esperadas del eval set.",
           "pesos": { "ai": 1 },
           "nivel": 3,
           "feedback": "Contra la hoja de respuestas, pregunta por pregunta.",
-          "justificacion": "Útil y simple, pero mezcla fallos de recuperación y de generación; conviene acompañarla de un indicador de fidelidad."
+          "justificacion": "Útil y simple, pero mezcla fallos de recuperación y de generación; conviene acompañarla de faithfulness."
         },
         {
           "id": "no-se",
-          "texto": "Cuántas veces el Oráculo dice «no lo sé» y deriva a una persona, revisado contra las preguntas que sí tenían respuesta.",
+          "texto": "Veces que dice «no sé» y deriva a una persona.",
           "pesos": { "product_mgmt": 1, "ai": 0.5 },
           "nivel": 4,
           "feedback": "Un Oráculo humilde también es un Oráculo útil.",
-          "justificacion": "Equilibra seguridad y utilidad: abstenerse bien es un objetivo de producto, y revisarlo contra respuestas existentes evita que se abstenga de todo."
+          "justificacion": "Abstenerse bien es un objetivo de producto. Revisarlo contra preguntas que sí tienen respuesta evita que se abstenga de todo."
         },
         {
           "id": "pulgares",
-          "texto": "Satisfacción con pulgar arriba o abajo de los investigadores.",
+          "texto": "Pulgar arriba o abajo de los investigadores.",
           "pesos": { "product_mgmt": 1 },
           "nivel": 2,
           "feedback": "La voz del público, directa desde las gradas.",
-          "justificacion": "Aporta señal de usuario, pero es escasa y sesgada, y una respuesta segura y falsa puede recibir pulgar arriba."
+          "justificacion": "Aporta señal de usuario, pero escasa y sesgada; una respuesta segura y falsa puede recibir pulgar arriba."
         },
         {
           "id": "longitud",
-          "texto": "Longitud promedio de las respuestas.",
+          "texto": "Largo promedio de las respuestas.",
           "pesos": { "ai": 1 },
           "nivel": 1,
           "feedback": "Pergaminos medidos al centímetro.",
@@ -105,50 +108,58 @@
       ]
     },
     {
-      "id": "causa-raiz",
-      "tipo_interaccion": "mejor_peor",
-      "enunciado": "Causa encontrada: la tabla de fechas quedó como texto revuelto. Elige la MEJOR y la PEOR medida para que no vuelva a pasar.",
+      "id": "pipeline-ingesta",
+      "tipo_interaccion": "armar",
+      "enunciado": "La tabla de fechas se perdió al extraer el PDF. ¿Cómo armas la ingesta?",
       "siguiente_nodo": "reparto-esfuerzo",
+      "requiere_validacion_experto": true,
+      "flujo": [
+        { "id": "pdf", "etiqueta": "PDF de la convocatoria" },
+        { "id": "hueco-extraer", "clave": "parser-tablas" },
+        { "id": "hueco-campos", "clave": "mapear-campos" },
+        { "id": "hueco-validar", "clave": "validar-schema" },
+        { "id": "indice", "etiqueta": "Índice del RAG" }
+      ],
       "opciones": [
         {
-          "id": "registros-estructurados",
-          "texto": "Extraer las tablas con un parser de estructura y guardar cada convocatoria como registro con campos (cierre, monto, requisitos) que el Oráculo cite.",
+          "id": "parser-tablas",
+          "texto": "Parser de tablas",
           "pesos": { "data_eng": 1, "ai": 0.5 },
           "nivel": 5,
-          "feedback": "Reparo estructural: cada fecha con su casilla.",
-          "justificacion": "Convierte el dato crítico en un campo consultable y citable; ataca la causa y habilita respuestas verificables."
+          "feedback": "Cada fila sale con su columna intacta.",
+          "justificacion": "Va primero: un parser que respeta filas y columnas evita que la tabla quede como texto revuelto, que es la causa raíz."
         },
         {
-          "id": "prueba-calidad",
-          "texto": "Añadir una prueba de calidad en la ingesta: si un PDF no produce las fechas esperadas, se marca para revisión humana.",
-          "pesos": { "data_eng": 1 },
+          "id": "mapear-campos",
+          "texto": "Mapear a campos: cierre, monto",
+          "pesos": { "data_eng": 1, "ai": 0.5 },
           "nivel": 4,
-          "feedback": "Un guardián en la puerta de la ingesta.",
-          "justificacion": "Detecta la regresión antes de que llegue al usuario; no corrige el formato, pero evita fallos silenciosos."
+          "feedback": "Cada dato encuentra su casilla.",
+          "justificacion": "Con la tabla ya legible, convertir cada convocatoria en un registro con campos hace que la fecha sea consultable y citable."
         },
         {
-          "id": "formulario-fuente",
-          "texto": "Pedir al área que publica las convocatorias que entregue también los datos clave en un formulario estructurado.",
-          "pesos": { "product_mgmt": 1, "data_eng": 0.5 },
-          "nivel": 4,
-          "feedback": "Directo a la fuente: el pergamino nace ordenado.",
-          "justificacion": "Corregir el dato en origen es lo más robusto, aunque depende de otra área y tarda más."
+          "id": "validar-schema",
+          "texto": "Validar fechas con un schema",
+          "pesos": { "data_eng": 1, "ai": 0.5 },
+          "nivel": 3,
+          "feedback": "Un guardián en la puerta del índice.",
+          "justificacion": "Solo se puede validar lo que ya tiene campos; un quality check antes del índice detiene los PDF que no producen fechas."
         },
         {
-          "id": "aviso-verificar",
-          "texto": "Mostrar debajo de cada respuesta: «verifica siempre la fecha en la convocatoria oficial».",
-          "pesos": { "product_mgmt": 1 },
+          "id": "chunks-chicos",
+          "texto": "Chunks más pequeños",
+          "pesos": { "data_eng": 1, "ai": 0.5 },
           "nivel": 2,
-          "feedback": "Letra pequeña encantada al pie de cada respuesta.",
-          "justificacion": "Reduce el riesgo percibido, pero traslada el trabajo al usuario y no mejora el sistema."
+          "feedback": "Pergaminos cortados en tiras más finas.",
+          "justificacion": "Distractor: no recupera la estructura de la tabla, solo cambia cómo se parte un texto que ya está revuelto."
         },
         {
-          "id": "corregir-a-mano",
-          "texto": "Corregir a mano ese PDF y volver a cargarlo.",
-          "pesos": { "data_eng": 1 },
-          "nivel": 2,
-          "feedback": "Remiendo artesanal, hecho con cariño.",
-          "justificacion": "Arregla el caso visible, pero la próxima convocatoria con tabla vuelve a fallar."
+          "id": "resumen-llm",
+          "texto": "Resumir cada PDF con el LLM",
+          "pesos": { "data_eng": 1, "ai": 0.5 },
+          "nivel": 1,
+          "feedback": "Un oráculo que resume a otro oráculo.",
+          "justificacion": "Distractor: agrega otra capa que puede alucinar justo el dato crítico."
         }
       ]
     },
@@ -156,11 +167,11 @@
       "id": "reparto-esfuerzo",
       "tipo_interaccion": "presupuesto",
       "presupuesto": 10,
-      "enunciado": "Tienes 10 puntos de esfuerzo para las dos semanas antes del relanzamiento. Repártelos.",
+      "enunciado": "Tienes 10 puntos de esfuerzo para el relanzamiento. ¿Cómo los repartes?",
       "opciones": [
         {
           "id": "eval-continua",
-          "texto": "Ampliar el set de evaluación y correrlo en cada cambio.",
+          "texto": "Correr el eval set en cada cambio.",
           "pesos": { "ai": 1 },
           "nivel": 4,
           "feedback": "Pruebas en cada luna nueva del código.",
@@ -168,7 +179,7 @@
         },
         {
           "id": "citas",
-          "texto": "Respuestas con cita: cada afirmación enlaza al párrafo de la convocatoria.",
+          "texto": "Respuestas con cita al párrafo de la convocatoria.",
           "pesos": { "ai": 1, "product_mgmt": 0.5 },
           "nivel": 5,
           "feedback": "Cada frase con su nota al pie mágica.",
@@ -176,7 +187,7 @@
         },
         {
           "id": "acotar-alcance",
-          "texto": "Acotar el piloto a las 5 dudas más frecuentes y derivar el resto a una persona.",
+          "texto": "Acotar el piloto a las 5 dudas más frecuentes.",
           "pesos": { "product_mgmt": 1 },
           "nivel": 4,
           "feedback": "Menos hechizos, mejor ensayados.",
@@ -184,27 +195,11 @@
         },
         {
           "id": "avatar-animado",
-          "texto": "Rediseñar la interfaz con un avatar animado del Oráculo.",
+          "texto": "Un avatar animado para el Oráculo.",
           "pesos": { "product_mgmt": 1 },
           "nivel": 1,
           "feedback": "Un Oráculo con capa nueva y mucha presencia escénica.",
           "justificacion": "Puede mejorar la adopción, pero no toca el problema de confianza que motivó el plan."
-        },
-        {
-          "id": "ingesta-probada",
-          "texto": "Pipeline de ingesta con pruebas de calidad y versión de cada documento.",
-          "pesos": { "data_eng": 1, "ai": 0.5 },
-          "nivel": 4,
-          "feedback": "Cimientos de piedra para la biblioteca del Oráculo.",
-          "justificacion": "Evita que los documentos degradados lleguen al índice y permite rastrear qué versión respaldó cada respuesta."
-        },
-        {
-          "id": "reindexar-noche",
-          "texto": "Reindexar todo cada noche, por si acaso.",
-          "pesos": { "data_eng": 1 },
-          "nivel": 2,
-          "feedback": "La lechuza nocturna repasa la biblioteca entera.",
-          "justificacion": "Mantiene el índice fresco, pero no detecta documentos mal extraídos."
         }
       ]
     }

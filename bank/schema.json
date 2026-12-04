@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Banco de escenarios de El Cáliz de Skills",
-  "$comment": "Generado con npm run bank:schema desde src/domain/bank.schema.ts (Zod 4, io: input); no editar a mano. Límites: las reglas .refine/.superRefine no se representan (un peso = 1 y el resto ≤ 0,5; pesos solo en competencias_objetivo; ids únicos; siguiente_nodo existente; clave_orden permutación; k < opciones; cajas de zona; pesos idénticos en ordenar/secuenciar), ni .trim(). La validación completa es npm run bank:validate.",
+  "$comment": "Generado con npm run bank:schema desde src/domain/bank.schema.ts (Zod 4, io: input); no editar a mano. Límites: las reglas .refine/.superRefine no se representan (un peso = 1 y el resto ≤ 0,5; pesos solo en competencias_objetivo; ids únicos; siguiente_nodo existente; clave_orden permutación; k < opciones; cajas de zona; pesos idénticos en ordenar/secuenciar/conectar/armar; destinos, clave_conexion, flujo y pieza coherentes), ni .trim(). La validación completa es npm run bank:validate.",
   "type": "object",
   "properties": {
     "version": {
@@ -78,7 +78,10 @@
                     "presupuesto",
                     "zona",
                     "mejor_peor",
-                    "secuenciar"
+                    "secuenciar",
+                    "conectar",
+                    "armar",
+                    "insertar"
                   ]
                 },
                 "enunciado": {
@@ -281,6 +284,77 @@
                   ],
                   "additionalProperties": false
                 },
+                "destinos": {
+                  "minItems": 2,
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+                      },
+                      "etiqueta": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 32
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "etiqueta"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "clave_conexion": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+                  }
+                },
+                "flujo": {
+                  "minItems": 3,
+                  "maxItems": 7,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+                      },
+                      "etiqueta": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 32
+                      },
+                      "clave": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+                      },
+                      "opcion_id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "pieza": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
                 "siguiente_nodo": {
                   "type": "string",
                   "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
@@ -413,7 +487,10 @@
                   "presupuesto",
                   "zona",
                   "mejor_peor",
-                  "secuenciar"
+                  "secuenciar",
+                  "conectar",
+                  "armar",
+                  "insertar"
                 ]
               },
               "enunciado": {
@@ -615,6 +692,77 @@
                   "cajas"
                 ],
                 "additionalProperties": false
+              },
+              "destinos": {
+                "minItems": 2,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+                    },
+                    "etiqueta": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "etiqueta"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "clave_conexion": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+                }
+              },
+              "flujo": {
+                "minItems": 3,
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+                    },
+                    "etiqueta": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "clave": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+                    },
+                    "opcion_id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "pieza": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
               },
               "siguiente_nodo": {
                 "type": "string",

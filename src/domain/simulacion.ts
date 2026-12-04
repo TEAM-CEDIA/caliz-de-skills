@@ -1,4 +1,4 @@
-import type { Banco, Escenario, Nodo } from './bank.schema';
+import { huecosDe, type Banco, type Escenario, type Nodo } from './bank.schema';
 import { indexarBanco, type Exposicion } from './banco';
 import { barajar, elegirUno, enteroAleatorio, type Prng } from './prng';
 import { siguienteNodoId, nodoPorId } from './recorrido';
@@ -16,6 +16,7 @@ export function seleccionAleatoria(nodo: Nodo, rng: Prng): Seleccion {
   switch (nodo.tipo_interaccion) {
     case 'eleccion_unica':
     case 'zona':
+    case 'insertar':
       return { tipo: nodo.tipo_interaccion, opcion: elegirUno(ids, rng) };
     case 'elegir_k':
       return { tipo: 'elegir_k', opciones: barajar(ids, rng).slice(0, nodo.k ?? 2) };
@@ -35,6 +36,14 @@ export function seleccionAleatoria(nodo: Nodo, rng: Prng): Seleccion {
     case 'ordenar':
     case 'secuenciar':
       return { tipo: nodo.tipo_interaccion, orden: barajar(ids, rng) };
+    case 'conectar': {
+      const destinos = (nodo.destinos ?? []).map((d) => d.id);
+      return { tipo: 'conectar', conexiones: Object.fromEntries(ids.map((id) => [id, elegirUno(destinos, rng)])) };
+    }
+    case 'armar': {
+      const piezas = barajar(ids, rng);
+      return { tipo: 'armar', ranuras: Object.fromEntries(huecosDe(nodo).map((h, i) => [h.id, piezas[i] as string])) };
+    }
   }
 }
 

@@ -1,14 +1,14 @@
 {
   "titulo": "La tetera del equipo",
-  "narrativa": "Lunes, 9:02. La tetera de la oficina amaneció vacía otra vez y alguien dejó una nota en la pizarra: «¿Quién se encarga del café de los viernes?». La pizarra, por si acaso, empezó a brillar un poco. Esto es solo para calentar la varita: no cuenta para nada.",
+  "narrativa": "Lunes, 9:02: la tetera del equipo amaneció vacía otra vez. En la pizarra, alguien pregunta quién trae el café del viernes. Esto es solo para calentar la varita: no cuenta para nada.",
   "nodo": {
     "id": "practica-tetera",
     "tipo_interaccion": "eleccion_unica",
-    "enunciado": "¿Qué propones para que el café de los viernes no dependa de la suerte?",
+    "enunciado": "¿Qué propones para que el café no dependa de la suerte?",
     "opciones": [
       {
         "id": "turnos",
-        "texto": "Armar turnos rotativos en un calendario compartido, con un recordatorio el jueves.",
+        "texto": "Turnos rotativos en un calendario, con aviso el jueves.",
         "pesos": { "product_mgmt": 1 },
         "nivel": 4,
         "feedback": "Un calendario encantado: cada viernes sabe a quién despertar.",
@@ -16,7 +16,7 @@
       },
       {
         "id": "encuesta",
-        "texto": "Hacer una encuesta rápida en el canal del equipo para decidir entre todos.",
+        "texto": "Una encuesta rápida en el canal para decidir entre todos.",
         "pesos": { "product_mgmt": 1 },
         "nivel": 3,
         "feedback": "La lechuza del canal vuelve cargada de votos.",
@@ -24,7 +24,7 @@
       },
       {
         "id": "yo-mismo",
-        "texto": "Traerlo tú este viernes y ya se verá la próxima semana.",
+        "texto": "Traerlo tú este viernes y ver después.",
         "pesos": { "product_mgmt": 1 },
         "nivel": 2,
         "feedback": "Accio termo: el viernes huele a café recién hecho.",
@@ -32,7 +32,7 @@
       },
       {
         "id": "maquina",
-        "texto": "Proponer una cafetera programable que se encienda sola a las 8:55.",
+        "texto": "Una cafetera programable que se encienda a las 8:55.",
         "pesos": { "product_mgmt": 1 },
         "nivel": 3,
         "feedback": "Un pequeño autómata con vapor y mucha puntualidad.",

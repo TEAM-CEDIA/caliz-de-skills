@@ -43,6 +43,9 @@ export const TIPOS_INTERACCION = [
   'zona',
   'mejor_peor',
   'secuenciar',
+  'conectar',
+  'armar',
+  'insertar',
 ] as const;
 export const TipoInteraccionSchema = z.enum(TIPOS_INTERACCION);
 export type TipoInteraccion = z.infer<typeof TipoInteraccionSchema>;
@@ -71,7 +74,7 @@ export const OpcionSchema = z.strictObject({
   texto: Texto.max(160),
   pesos: PesosSchema,
   nivel: NivelSchema,
-  /** Ramificación: solo en eleccion_unica, zona y mejor_peor (según la «mejor»). */
+  /** Ramificación: solo en eleccion_unica, zona, insertar y mejor_peor (según la «mejor»). */
   siguiente_nodo: Id.optional(),
   /** Una línea lúdica que comenta la lente, nunca la calidad (R6). */
   feedback: Texto.max(140),
@@ -106,6 +109,44 @@ export const DiagramaSchema = z.strictObject({
 });
 export type Diagrama = z.infer<typeof DiagramaSchema>;
 
+/**
+ * Columna derecha de `conectar`: los destinos a los que se une cada opción (síntoma → causa,
+ * componente → responsabilidad…). Etiquetas cortas: caben en una columna de 360 px.
+ */
+export const DestinoSchema = z.strictObject({
+  id: Id,
+  etiqueta: Texto.max(32),
+});
+export type Destino = z.infer<typeof DestinoSchema>;
+
+/**
+ * Paso de un flujo lineal (pipeline) para `armar` e `insertar`. Se dibuja en HTML, no en SVG:
+ * en horizontal en pantallas anchas y en vertical en el móvil, siempre legible.
+ *
+ * - Paso fijo: lleva `etiqueta`.
+ * - `armar`: un paso con `clave` es un HUECO (sin etiqueta); `clave` es el id de la pieza
+ *   (opción) que va ahí según la clave experta.
+ * - `insertar`: `opcion_id` marca que meter la pieza JUSTO DESPUÉS de este paso es esa opción.
+ */
+export const PasoFlujoSchema = z.strictObject({
+  id: Id,
+  etiqueta: Texto.max(32).optional(),
+  clave: Id.optional(),
+  opcion_id: Id.optional(),
+});
+export type PasoFlujo = z.infer<typeof PasoFlujoSchema>;
+
+/** Tipos con clave experta: la evidencia es del nodo (lente fija, pesos idénticos). */
+export const TIPOS_CON_CLAVE: ReadonlySet<TipoInteraccion> = new Set<TipoInteraccion>(['ordenar', 'secuenciar', 'conectar', 'armar']);
+
+/** Tipos que ramifican por opción: eleccion_unica, zona, insertar y mejor_peor (según la «mejor»). */
+export const TIPOS_QUE_RAMIFICAN: ReadonlySet<TipoInteraccion> = new Set<TipoInteraccion>(['eleccion_unica', 'zona', 'insertar', 'mejor_peor']);
+
+/** Huecos de un nodo `armar`, en el orden del flujo. */
+export function huecosDe(n: { flujo?: PasoFlujo[] | undefined }): (PasoFlujo & { clave: string })[] {
+  return (n.flujo ?? []).filter((p): p is PasoFlujo & { clave: string } => p.clave !== undefined);
+}
+
 export const NodoSchema = z
   .strictObject({
     id: Id,
@@ -119,6 +160,14 @@ export const NodoSchema = z
     /** secuenciar: obligatoria. ordenar: por defecto, nivel descendente. Ids de opción. */
     clave_orden: z.array(Id).optional(),
     diagrama: DiagramaSchema.optional(),
+    /** conectar: columna derecha (2–5 destinos). */
+    destinos: z.array(DestinoSchema).min(2).max(5).optional(),
+    /** conectar: clave experta, id de opción → id de destino. Varias opciones pueden ir al mismo destino. */
+    clave_conexion: z.record(Id, Id).optional(),
+    /** armar e insertar: flujo lineal de 3 a 7 pasos. */
+    flujo: z.array(PasoFlujoSchema).min(3).max(7).optional(),
+    /** insertar: la pieza que se mete en el flujo (p. ej. «Quality check»). */
+    pieza: Texto.max(32).optional(),
     siguiente_nodo: Id.optional(),
     requiere_validacion_experto: z.boolean().optional(),
   })
@@ -126,7 +175,8 @@ export const NodoSchema = z
     const ids = n.opciones.map((o) => o.id);
     if (new Set(ids).size !== ids.length) ctx.addIssue({ code: 'custom', message: 'ids de opción repetidos' });
 
-    const ramifica = n.tipo_interaccion === 'eleccion_unica' || n.tipo_interaccion === 'zona' || n.tipo_interaccion === 'mejor_peor';
+    const t = n.tipo_interaccion;
+    const ramifica = TIPOS_QUE_RAMIFICAN.has(t);
     if (!ramifica && n.opciones.some((o) => o.siguiente_nodo)) {
       ctx.addIssue({ code: 'custom', message: `${n.tipo_interaccion} no ramifica por opción; usa siguiente_nodo del nodo` });
     }
@@ -150,12 +200,72 @@ export const NodoSchema = z
         }
       }
     }
-    if (n.tipo_interaccion === 'ordenar' || n.tipo_interaccion === 'secuenciar') {
+    if (TIPOS_CON_CLAVE.has(t)) {
       // Lente fija con pesos idénticos: la evidencia es del nodo, no de cada opción (spec §3).
       const firma = (o: Opcion) => JSON.stringify(Object.entries(o.pesos).sort());
       const primera = n.opciones[0];
       if (primera && !n.opciones.every((o) => firma(o) === firma(primera))) {
-        ctx.addIssue({ code: 'custom', message: `${n.tipo_interaccion} exige pesos idénticos en todas las opciones` });
+        ctx.addIssue({ code: 'custom', message: `${t} exige pesos idénticos en todas las opciones` });
+      }
+    }
+
+    // Campos propios de los tipos nuevos: solo en su tipo.
+    const soloEn: [keyof typeof n, readonly TipoInteraccion[]][] = [
+      ['destinos', ['conectar']],
+      ['clave_conexion', ['conectar']],
+      ['flujo', ['armar', 'insertar']],
+      ['pieza', ['insertar']],
+    ];
+    for (const [campo, tipos] of soloEn) {
+      if (n[campo] !== undefined && !tipos.includes(t)) ctx.addIssue({ code: 'custom', message: `${String(campo)} solo aplica a ${tipos.join(' e ')}` });
+    }
+
+    if (t === 'conectar') {
+      if (!n.destinos || !n.clave_conexion) {
+        ctx.addIssue({ code: 'custom', message: 'conectar exige destinos y clave_conexion' });
+      } else {
+        const destinos = n.destinos.map((d) => d.id);
+        if (new Set(destinos).size !== destinos.length) ctx.addIssue({ code: 'custom', message: 'ids de destino repetidos' });
+        const clave = n.clave_conexion;
+        const claves = Object.keys(clave);
+        if (claves.length !== ids.length || !ids.every((id) => id in clave)) {
+          ctx.addIssue({ code: 'custom', message: 'clave_conexion debe dar un destino a cada opción' });
+        }
+        const malos = Object.values(clave).filter((d) => !destinos.includes(d));
+        if (malos.length) ctx.addIssue({ code: 'custom', message: `clave_conexion apunta a destinos inexistentes: ${malos.join(', ')}` });
+        if (new Set(Object.values(clave)).size < 2) ctx.addIssue({ code: 'custom', message: 'clave_conexion debe usar al menos 2 destinos' });
+      }
+    }
+
+    if (t === 'armar' || t === 'insertar') {
+      if (!n.flujo) {
+        ctx.addIssue({ code: 'custom', message: `${t} exige flujo` });
+        return;
+      }
+      const pasos = n.flujo.map((p) => p.id);
+      if (new Set(pasos).size !== pasos.length) ctx.addIssue({ code: 'custom', message: 'ids de paso repetidos en el flujo' });
+      if (t === 'armar') {
+        const huecos = huecosDe(n);
+        if (huecos.length < 2 || huecos.length > 4) ctx.addIssue({ code: 'custom', message: 'armar necesita entre 2 y 4 huecos (pasos con clave)' });
+        if (n.opciones.length < huecos.length) ctx.addIssue({ code: 'custom', message: 'armar necesita al menos tantas piezas (opciones) como huecos' });
+        const claves = huecos.map((h) => h.clave);
+        if (new Set(claves).size !== claves.length) ctx.addIssue({ code: 'custom', message: 'dos huecos no pueden tener la misma pieza en la clave' });
+        for (const c of claves) if (!ids.includes(c)) ctx.addIssue({ code: 'custom', message: `la clave ${c} no es una opción` });
+        for (const p of n.flujo) {
+          if (p.opcion_id) ctx.addIssue({ code: 'custom', message: `${p.id}: opcion_id solo aplica a insertar` });
+          if (p.clave && p.etiqueta) ctx.addIssue({ code: 'custom', message: `${p.id}: un hueco no lleva etiqueta (delataría la pieza)` });
+          if (!p.clave && !p.etiqueta) ctx.addIssue({ code: 'custom', message: `${p.id}: un paso fijo necesita etiqueta` });
+        }
+      } else {
+        if (!n.pieza) ctx.addIssue({ code: 'custom', message: 'insertar exige pieza' });
+        for (const p of n.flujo) {
+          if (p.clave) ctx.addIssue({ code: 'custom', message: `${p.id}: clave solo aplica a armar` });
+          if (!p.etiqueta) ctx.addIssue({ code: 'custom', message: `${p.id}: cada paso de insertar necesita etiqueta` });
+        }
+        const puntos = n.flujo.filter((p) => p.opcion_id).map((p) => p.opcion_id);
+        if (puntos.length !== ids.length || !ids.every((id) => puntos.includes(id))) {
+          ctx.addIssue({ code: 'custom', message: 'cada opción debe marcar exactamente un punto del flujo (opcion_id)' });
+        }
       }
     }
   });

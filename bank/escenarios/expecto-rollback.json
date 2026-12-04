@@ -1,54 +1,55 @@
 {
   "id": "expecto-rollback",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "titulo": "Expecto Rollback",
-  "narrativa": "Viernes de ofertas en una tienda en línea. A las 19:05 se desplegó la versión 4.2 del servicio de pagos. A las 19:12 la latencia p99 del checkout sube de 300 ms a 4 s y el 8 % de los pagos se cae por tiempo de espera. El tablero arde en rojo y el canal de incidentes se llena de lechuzas… perdón, de mensajes.",
+  "narrativa": "Viernes de ofertas: a las 19:05 sale el deploy de pagos v4.2. Siete minutos después, la latency p99 del checkout sube de 300 ms a 4 s. El 8 % de los pagos falla por timeout y el dashboard arde en rojo.",
   "contexto": "industria",
   "competencias_objetivo": ["platform", "product_eng"],
   "nodo_inicial": "primera-decision",
   "glosario": [
-    { "termino": "p99", "definicion": "Latencia que no supera el 99 % de las peticiones; mide la experiencia de los usuarios más lentos." },
+    { "termino": "p99", "definicion": "Latency que no supera el 99 % de las peticiones: mide la experiencia de los usuarios más lentos." },
     { "termino": "feature flag", "definicion": "Interruptor en configuración que activa o desactiva una función sin volver a desplegar." },
     { "termino": "rollback", "definicion": "Volver a la versión anterior de un servicio." },
-    { "termino": "canary", "definicion": "Desplegar primero a una pequeña parte del tráfico y ampliar solo si las métricas se mantienen." }
+    { "termino": "staging", "definicion": "Entorno de prueba lo más parecido posible a producción." },
+    { "termino": "canary", "definicion": "Desplegar primero a una parte pequeña del tráfico y ampliar solo si las métricas se mantienen." }
   ],
   "requiere_validacion_experto": true,
   "nodos": [
     {
       "id": "primera-decision",
       "tipo_interaccion": "eleccion_unica",
-      "enunciado": "Coordinas el incidente. ¿Cuál es la mejor primera decisión?",
+      "enunciado": "Coordinas el incidente. ¿Qué harías primero?",
       "opciones": [
         {
           "id": "rollback",
-          "texto": "Revertir ya a la versión 4.1 y después investigar con calma.",
+          "texto": "Hacer rollback a v4.1 ya e investigar después.",
           "pesos": { "platform": 1, "product_eng": 0.5 },
           "nivel": 4,
           "siguiente_nodo": "donde-mirar",
           "feedback": "¡Expecto Rollback! El patronus del viernes por la noche.",
-          "justificacion": "Restaurar el servicio primero y diagnosticar después reduce el impacto; el despliegue reciente es el sospechoso principal."
+          "justificacion": "Restaurar el servicio primero y diagnosticar después reduce el impacto; el deploy reciente es el sospechoso principal."
         },
         {
           "id": "apagar-flag",
-          "texto": "Apagar con el feature flag la función nueva de la 4.2 (cuotas sin interés), el único cambio en el flujo de pago.",
+          "texto": "Apagar el feature flag de cuotas: es lo único nuevo.",
           "pesos": { "product_eng": 1, "platform": 0.5 },
           "nivel": 4,
           "siguiente_nodo": "despues-del-flag",
           "feedback": "Finite Incantatem sobre una sola función.",
-          "justificacion": "Si el cambio está aislado tras un flag, apagarlo es más rápido y quirúrgico que un rollback y conserva el resto de la versión."
+          "justificacion": "Si el cambio está aislado tras un feature flag, apagarlo es más rápido y quirúrgico que un rollback y conserva el resto de la versión."
         },
         {
           "id": "escalar",
-          "texto": "Duplicar las réplicas del servicio de pagos para absorber la carga del viernes.",
+          "texto": "Duplicar las réplicas de pagos para aguantar la carga.",
           "pesos": { "platform": 1 },
           "nivel": 2,
           "siguiente_nodo": "donde-mirar",
           "feedback": "Engorgio sobre el clúster: más brazos para el mismo hechizo.",
-          "justificacion": "La degradación empezó justo tras el despliegue, no con la subida de tráfico; escalar puede no ayudar y retrasa la mitigación."
+          "justificacion": "La degradación empezó justo tras el deploy, no con la subida de tráfico; escalar puede no ayudar y retrasa la mitigación."
         },
         {
           "id": "buscar-commit",
-          "texto": "Abrir el código de la 4.2 y encontrar el cambio culpable antes de tocar producción.",
+          "texto": "Buscar el commit culpable antes de tocar producción.",
           "pesos": { "product_eng": 1 },
           "nivel": 2,
           "siguiente_nodo": "despues-del-flag",
@@ -60,8 +61,8 @@
     {
       "id": "donde-mirar",
       "tipo_interaccion": "zona",
-      "enunciado": "Con la 4.1 de vuelta, el p99 baja, pero se queda en 900 ms. En el diagrama, ¿dónde miras primero?",
-      "siguiente_nodo": "postincidente",
+      "enunciado": "Con v4.1 de vuelta, el p99 queda en 900 ms. ¿Dónde miras primero?",
+      "siguiente_nodo": "prueba-carga",
       "requiere_validacion_experto": true,
       "diagrama": {
         "ancho": 640,
@@ -99,15 +100,15 @@
           "pesos": { "platform": 1 },
           "nivel": 3,
           "feedback": "Revisas la puerta principal y su portero.",
-          "justificacion": "Límites de conexiones o de tasa pueden quedar saturados tras el pico; razonable, aunque no explica por qué el rollback no lo resolvió todo."
+          "justificacion": "Los límites de conexiones o de tasa pueden quedar saturados tras el pico; razonable, aunque no explica por qué el rollback no lo resolvió todo."
         },
         {
           "id": "z-bd",
           "texto": "BD de pedidos",
           "pesos": { "platform": 1, "product_eng": 0.5 },
           "nivel": 5,
-          "feedback": "Priori Incantatem: ¿qué hechizos dejó lanzados la 4.2?",
-          "justificacion": "Un rollback de código no deshace una migración de esquema: un índice eliminado o una columna nueva sin índice explican una latencia residual."
+          "feedback": "Priori Incantatem: ¿qué hechizos dejó lanzados la v4.2?",
+          "justificacion": "Un rollback de código no deshace una migración de esquema: un índice borrado o una columna nueva sin índice explican una latency residual."
         },
         {
           "id": "z-proveedor",
@@ -115,7 +116,7 @@
           "pesos": { "product_eng": 1 },
           "nivel": 4,
           "feedback": "Lechuza al vecino: ¿también está lento tu lado?",
-          "justificacion": "En días de ofertas los proveedores externos se degradan; revisar su estado y los tiempos de espera del cliente HTTP es una hipótesis fuerte."
+          "justificacion": "En días de ofertas los proveedores externos se degradan; revisar su estado y los timeouts del cliente HTTP es una hipótesis fuerte."
         },
         {
           "id": "z-cola",
@@ -123,28 +124,28 @@
           "pesos": { "product_eng": 1, "platform": 0.5 },
           "nivel": 3,
           "feedback": "Miras la fila de mensajes que quedó del caos.",
-          "justificacion": "Reintentos acumulados durante el incidente pueden seguir drenándose y competir por recursos; plausible pero secundario."
+          "justificacion": "Los reintentos acumulados durante el incidente pueden seguir drenándose y competir por recursos; plausible, pero secundario."
         }
       ]
     },
     {
       "id": "despues-del-flag",
       "tipo_interaccion": "secuenciar",
-      "enunciado": "Con la función apagada, los pagos se recuperan. Ordena los pasos que siguen.",
-      "siguiente_nodo": "postincidente",
+      "enunciado": "Con el flag apagado, los pagos se recuperan. Ordena los siguientes pasos.",
+      "siguiente_nodo": "prueba-carga",
       "clave_orden": ["confirmar-metricas", "avisar-atencion", "reproducir", "prueba-automatica", "reactivar-gradual"],
       "opciones": [
         {
           "id": "reactivar-gradual",
-          "texto": "Volver a activar la función de forma gradual, al 5 % de los usuarios.",
+          "texto": "Reactivar la función de a poco, al 5 % de usuarios.",
           "pesos": { "product_eng": 1, "platform": 0.5 },
           "nivel": 1,
           "feedback": "Un sorbo de poción antes de la jarra entera.",
-          "justificacion": "Va al final: solo cuando el fallo está entendido y cubierto por pruebas."
+          "justificacion": "Va al final: solo cuando el fallo está entendido y cubierto por tests."
         },
         {
           "id": "reproducir",
-          "texto": "Reproducir el fallo en un entorno de pruebas con carga parecida.",
+          "texto": "Reproducir el fallo en staging con carga parecida.",
           "pesos": { "product_eng": 1, "platform": 0.5 },
           "nivel": 3,
           "feedback": "El hechizo, ahora en el aula de prácticas.",
@@ -152,23 +153,23 @@
         },
         {
           "id": "confirmar-metricas",
-          "texto": "Confirmar con métricas que la latencia y los pagos volvieron a lo normal.",
+          "texto": "Confirmar en métricas que latency y pagos volvieron a lo normal.",
           "pesos": { "product_eng": 1, "platform": 0.5 },
           "nivel": 5,
-          "feedback": "Lumos sobre el tablero antes de cantar victoria.",
+          "feedback": "Lumos sobre el dashboard antes de cantar victoria.",
           "justificacion": "Primero se verifica que la mitigación funcionó; sin eso, todo lo demás se apoya en una suposición."
         },
         {
           "id": "prueba-automatica",
-          "texto": "Escribir la prueba automática que habría detectado el problema.",
+          "texto": "Escribir el test automático que habría detectado el fallo.",
           "pesos": { "product_eng": 1, "platform": 0.5 },
           "nivel": 2,
           "feedback": "Un hechizo protector para la próxima versión.",
-          "justificacion": "Se escribe después de reproducir el fallo, para que la prueba capture la causa real."
+          "justificacion": "Se escribe después de reproducir el fallo, para que el test capture la causa real."
         },
         {
           "id": "avisar-atencion",
-          "texto": "Contar al equipo de atención al cliente qué pasó y qué responder.",
+          "texto": "Avisar a atención al cliente qué pasó y qué responder.",
           "pesos": { "product_eng": 1, "platform": 0.5 },
           "nivel": 4,
           "feedback": "Una lechuza a quienes atienden las quejas.",
@@ -177,41 +178,48 @@
       ]
     },
     {
-      "id": "postincidente",
-      "tipo_interaccion": "eleccion_unica",
-      "enunciado": "En la revisión postincidente del lunes, ¿qué acción priorizas?",
+      "id": "prueba-carga",
+      "tipo_interaccion": "insertar",
+      "enunciado": "Postmortem del lunes: el fallo solo aparecía con carga real. ¿Dónde metes la load test?",
+      "pieza": "Load test del checkout",
+      "flujo": [
+        { "id": "pull-request", "etiqueta": "Pull request", "opcion_id": "en-cada-pr" },
+        { "id": "unit-tests", "etiqueta": "Unit tests", "opcion_id": "tras-unit" },
+        { "id": "deploy-staging", "etiqueta": "Deploy a staging", "opcion_id": "en-staging" },
+        { "id": "deploy-prod", "etiqueta": "Deploy a producción", "opcion_id": "canary-prod" }
+      ],
       "opciones": [
         {
-          "id": "canary-auto",
-          "texto": "Despliegues canary automáticos: la versión nueva recibe el 5 % del tráfico y se revierte sola si sube la latencia.",
-          "pesos": { "platform": 1, "product_eng": 0.5 },
-          "nivel": 5,
-          "feedback": "Un canario con varita: canta antes de que llegue el dragón.",
-          "justificacion": "Limita el radio de impacto de cualquier cambio futuro y automatiza la mitigación que aquí fue manual."
-        },
-        {
-          "id": "congelar",
-          "texto": "Congelar los despliegues los viernes y en fechas de ofertas.",
+          "id": "en-cada-pr",
+          "texto": "En cada pull request, antes de los unit tests.",
           "pesos": { "platform": 1 },
           "nivel": 2,
-          "feedback": "El castillo cierra sus puertas en días de fiesta.",
-          "justificacion": "Reduce riesgo a corto plazo, pero no corrige cómo se despliega y acumula cambios más grandes para después."
+          "feedback": "Un dragón de práctica en cada puerta: lento pero vigilante.",
+          "justificacion": "Detecta temprano, pero una load test en cada PR es lenta y cara; los equipos terminan saltándosela."
         },
         {
-          "id": "expandir-contraer",
-          "texto": "Migraciones de base de datos compatibles hacia atrás (expandir y luego contraer), separadas del despliegue del código.",
+          "id": "tras-unit",
+          "texto": "Tras los unit tests, en un entorno efímero de CI.",
+          "pesos": { "product_eng": 1 },
+          "nivel": 3,
+          "feedback": "Cada equipo prueba su caldero antes de servirlo.",
+          "justificacion": "Da feedback rápido al equipo dueño del código, pero un entorno efímero rara vez reproduce la carga y los datos reales."
+        },
+        {
+          "id": "en-staging",
+          "texto": "En staging, como gate antes de producción.",
+          "pesos": { "platform": 1, "product_eng": 0.5 },
+          "nivel": 5,
+          "feedback": "Un portal de piedra: solo pasa lo que aguanta el viernes.",
+          "justificacion": "Es el punto clásico: artefacto final, entorno parecido a producción y un gate que bloquea antes de que llegue al usuario."
+        },
+        {
+          "id": "canary-prod",
+          "texto": "En producción, con canary al 5 % y auto-rollback.",
           "pesos": { "product_eng": 1, "platform": 0.5 },
           "nivel": 4,
-          "feedback": "Transfiguración por etapas: primero agregar, después quitar.",
-          "justificacion": "Hace que revertir el código sea siempre seguro; es la práctica que evita la latencia residual tras un rollback."
-        },
-        {
-          "id": "doble-aprobacion",
-          "texto": "Añadir una segunda aprobación obligatoria del líder técnico a todo cambio en pagos.",
-          "pesos": { "product_eng": 1 },
-          "nivel": 2,
-          "feedback": "Dos sellos de lacre en cada pergamino.",
-          "justificacion": "Añade fricción sin evidencia de que una revisión humana habría detectado un problema que solo aparece con carga real."
+          "feedback": "Un canario con varita: canta antes de que llegue el dragón.",
+          "justificacion": "Prueba con tráfico real y limita el impacto; complementa a staging, pero sin un gate previo algunos usuarios sí sufren el fallo."
         }
       ]
     }

@@ -21,6 +21,9 @@ export const SOBRECARGA_FORMATO_S: Readonly<Record<TipoInteraccion, number>> = {
   presupuesto: 10,
   ordenar: 8,
   secuenciar: 8,
+  conectar: 8,
+  armar: 9,
+  insertar: 5,
 };
 
 export const SOBRECARGA_FIJA_S = 45;
@@ -32,11 +35,26 @@ export function contarPalabras(texto: string): number {
   return texto.split(/\s+/u).filter((p) => /[\p{L}\p{N}]/u.test(p)).length;
 }
 
+/**
+ * Oraciones de un texto: cortes tras «.», «!», «?» o «…» seguidos de espacio o del final.
+ * Un punto dentro de un número o versión («v4.2», «19.05») no corta.
+ */
+export function contarOraciones(texto: string): number {
+  return texto.split(/(?<=[.!?…])\s+/u).filter((o) => /[\p{L}\p{N}]/u.test(o)).length;
+}
+
 const segundosLectura = (palabras: number) => (palabras * 60) / PALABRAS_POR_MINUTO;
 
-/** Segundos de un nodo: lectura de enunciado + opciones, más su sobrecarga de formato. */
+/**
+ * Segundos de un nodo: lectura de enunciado + opciones (+ destinos, pieza y pasos del flujo
+ * en los tipos nuevos), más su sobrecarga de formato.
+ */
 export function segundosNodo(nodo: Nodo): number {
-  const palabras = contarPalabras(nodo.enunciado) + nodo.opciones.reduce((s, o) => s + contarPalabras(o.texto), 0);
+  const extra = [...(nodo.destinos ?? []).map((d) => d.etiqueta), ...(nodo.flujo ?? []).map((p) => p.etiqueta ?? ''), nodo.pieza ?? ''];
+  const palabras =
+    contarPalabras(nodo.enunciado) +
+    nodo.opciones.reduce((s, o) => s + contarPalabras(o.texto), 0) +
+    extra.reduce((s, t) => s + contarPalabras(t), 0);
   return segundosLectura(palabras) + SOBRECARGA_FORMATO_S[nodo.tipo_interaccion];
 }
 

@@ -16,7 +16,13 @@ export type Seleccion =
   | { tipo: 'presupuesto'; reparto: Record<string, number> }
   /** Orden elegido, de primero a último. */
   | { tipo: 'ordenar'; orden: string[] }
-  | { tipo: 'secuenciar'; orden: string[] };
+  | { tipo: 'secuenciar'; orden: string[] }
+  /** Cada opción (columna izquierda) unida a un destino (columna derecha): id de opción → id de destino. */
+  | { tipo: 'conectar'; conexiones: Record<string, string> }
+  /** Cada hueco del flujo con una pieza: id de hueco (paso con clave) → id de opción. */
+  | { tipo: 'armar'; ranuras: Record<string, string> }
+  /** El punto del flujo donde se metió la pieza (id de opción). */
+  | { tipo: 'insertar'; opcion: string };
 
 export interface Respuesta {
   escenario_id: string;

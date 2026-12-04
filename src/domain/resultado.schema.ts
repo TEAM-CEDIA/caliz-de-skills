@@ -21,6 +21,9 @@ export const SeleccionSchema = z.discriminatedUnion('tipo', [
   z.strictObject({ tipo: z.literal('presupuesto'), reparto: z.record(Id, z.number().int().min(0)) }),
   z.strictObject({ tipo: z.literal('ordenar'), orden: z.array(Id).min(1) }),
   z.strictObject({ tipo: z.literal('secuenciar'), orden: z.array(Id).min(1) }),
+  z.strictObject({ tipo: z.literal('conectar'), conexiones: z.record(Id, Id) }),
+  z.strictObject({ tipo: z.literal('armar'), ranuras: z.record(Id, Id) }),
+  z.strictObject({ tipo: z.literal('insertar'), opcion: Id }),
 ]);
 
 export const RespuestaSchema = z.strictObject({

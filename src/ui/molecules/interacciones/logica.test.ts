@@ -5,9 +5,18 @@ import desercion from '../../../../bank/escenarios/desercion-94.json';
 import expecto from '../../../../bank/escenarios/expecto-rollback.json';
 import oraculo from '../../../../bank/escenarios/oraculo-convocatorias.json';
 import {
+  LINEA_ARMADO,
+  LINEA_CONEXION,
   LINEA_ORDEN,
   LINEA_SECUENCIA,
+  alternarConexion,
   alternarEleccion,
+  armadoCompleto,
+  colocarPieza,
+  conexionesCompletas,
+  ordenBandeja,
+  ordenColumna,
+  quitarPieza,
   asignarPuntos,
   barajarConSemilla,
   claveOrden,
@@ -124,14 +133,81 @@ describe('elegir_k y mejor_peor', () => {
 describe('feedback', () => {
   it('elegir_k devuelve el de cada elegida; mejor_peor, el de la mejor', () => {
     expect(feedbackDe(nodo('tablero-piloto'), { tipo: 'elegir_k', opciones: ['no-se', 'fidelidad'] })).toHaveLength(2);
-    expect(feedbackDe(nodo('causa-raiz'), { tipo: 'mejor_peor', mejor: 'prueba-calidad', peor: 'corregir-a-mano' })).toEqual([
-      'Un guardián en la puerta de la ingesta.',
+    expect(feedbackDe(nodo('primera-revision'), { tipo: 'mejor_peor', mejor: 'fuga', peor: 'modelo-complejo' })).toEqual([
+      'Detectas viajeros del tiempo entre las variables.',
     ]);
   });
 
-  it('ordenar y secuenciar dan una línea neutra', () => {
+  it('los tipos con clave dan una línea neutra; insertar, la de su punto', () => {
     expect(feedbackDe(nodo('que-pedir'), { tipo: 'ordenar', orden: [] })).toEqual([LINEA_ORDEN]);
     expect(feedbackDe(nodo('despues-del-flag'), { tipo: 'secuenciar', orden: [] })).toEqual([LINEA_SECUENCIA]);
+    expect(feedbackDe(nodo('sospechas'), { tipo: 'conectar', conexiones: {} })).toEqual([LINEA_CONEXION]);
+    expect(feedbackDe(nodo('pipeline-ingesta'), { tipo: 'armar', ranuras: {} })).toEqual([LINEA_ARMADO]);
+    expect(feedbackDe(nodo('prueba-carga'), { tipo: 'insertar', opcion: 'en-staging' })).toEqual([
+      'Un portal de piedra: solo pasa lo que aguanta el viernes.',
+    ]);
+  });
+});
+
+describe('conectar', () => {
+  const n = nodo('sospechas');
+
+  it('une, mueve y desune con un segundo toque en el mismo destino', () => {
+    let c = alternarConexion({}, 'senal-futuro', 'variables');
+    expect(c).toEqual({ 'senal-futuro': 'variables' });
+    c = alternarConexion(c, 'senal-futuro', 'temporal');
+    expect(c).toEqual({ 'senal-futuro': 'temporal' });
+    c = alternarConexion(c, 'senal-futuro', 'temporal');
+    expect(c).toEqual({});
+  });
+
+  it('completa cuando todas las piezas tienen destino; varias pueden ir al mismo', () => {
+    const todas = Object.fromEntries(n.opciones.map((o) => [o.id, 'baseline']));
+    expect(conexionesCompletas(n, todas)).toBe(true);
+    expect(conexionesCompletas(n, { 'senal-futuro': 'variables' })).toBe(false);
+  });
+
+  it('la columna es una permutación estable de las opciones', () => {
+    expect(ordenColumna(n)).toEqual(ordenColumna(n));
+    expect([...ordenColumna(n)].sort()).toEqual(n.opciones.map((o) => o.id).sort());
+  });
+});
+
+describe('armar', () => {
+  const n = nodo('pipeline-ingesta');
+
+  it('coloca, intercambia entre huecos y devuelve a la bandeja', () => {
+    let r = colocarPieza({}, 'hueco-extraer', 'parser-tablas');
+    r = colocarPieza(r, 'hueco-campos', 'chunks-chicos');
+    expect(r).toEqual({ 'hueco-extraer': 'parser-tablas', 'hueco-campos': 'chunks-chicos' });
+    // Mover una pieza a un hueco ocupado intercambia.
+    r = colocarPieza(r, 'hueco-campos', 'parser-tablas');
+    expect(r).toEqual({ 'hueco-campos': 'parser-tablas', 'hueco-extraer': 'chunks-chicos' });
+    // Una pieza de la bandeja desplaza a la del hueco, que vuelve a la bandeja.
+    r = colocarPieza(r, 'hueco-extraer', 'mapear-campos');
+    expect(r).toEqual({ 'hueco-campos': 'parser-tablas', 'hueco-extraer': 'mapear-campos' });
+    r = quitarPieza(r, 'hueco-campos');
+    expect(r).toEqual({ 'hueco-extraer': 'mapear-campos' });
+  });
+
+  it('una pieza nunca queda en dos huecos', () => {
+    const huecos = ['hueco-extraer', 'hueco-campos', 'hueco-validar'];
+    fc.assert(
+      fc.property(fc.array(fc.tuple(fc.constantFrom(...huecos), fc.constantFrom(...n.opciones.map((o) => o.id)))), (pasos) => {
+        let r = {};
+        for (const [h, p] of pasos) r = colocarPieza(r, h, p);
+        const piezas = Object.values(r);
+        expect(new Set(piezas).size).toBe(piezas.length);
+      }),
+    );
+  });
+
+  it('completo con todos los huecos llenos; la bandeja no regala la clave', () => {
+    expect(armadoCompleto(n, { 'hueco-extraer': 'a', 'hueco-campos': 'b', 'hueco-validar': 'c' })).toBe(true);
+    expect(armadoCompleto(n, { 'hueco-extraer': 'a' })).toBe(false);
+    const bandeja = ordenBandeja(n);
+    expect(bandeja.slice(0, 3)).not.toEqual(['parser-tablas', 'mapear-campos', 'validar-schema']);
+    expect([...bandeja].sort()).toEqual(n.opciones.map((o) => o.id).sort());
   });
 });
 

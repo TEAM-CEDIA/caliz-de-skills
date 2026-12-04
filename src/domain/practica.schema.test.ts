@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import practica from '../../bank/practica.json';
 import { PracticaSchema } from './practica.schema';
+import { problemasLegibilidad, terminosDeJuicio } from './validador';
 
 describe('bank/practica.json', () => {
   it('cumple PracticaSchema', () => {
@@ -12,12 +13,15 @@ describe('bank/practica.json', () => {
     const p = PracticaSchema.parse(practica);
     expect(p.nodo.siguiente_nodo).toBeUndefined();
     expect(p.nodo.opciones.every((o) => !o.siguiente_nodo)).toBe(true);
-    expect(p.narrativa.split(/\s+/).length).toBeLessThanOrEqual(80);
+  });
+
+  it('cumple los límites de legibilidad de la regla 7 (≤ 50 palabras, ≤ 3 oraciones, enunciado ≤ 15, opción ≤ 12)', () => {
+    const p = PracticaSchema.parse(practica);
+    expect(problemasLegibilidad('practica', p.narrativa, [p.nodo])).toEqual([]);
   });
 
   it('el feedback no juzga la calidad (R6)', () => {
     const p = PracticaSchema.parse(practica);
-    const prohibidas = /\b(correct[oa]|incorrect[oa]|error|mal|bien hecho|equivocad[oa])\b/i;
-    expect(p.nodo.opciones.filter((o) => prohibidas.test(o.feedback))).toEqual([]);
+    expect(p.nodo.opciones.flatMap((o) => terminosDeJuicio(o.feedback))).toEqual([]);
   });
 });

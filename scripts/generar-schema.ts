@@ -7,7 +7,8 @@
  * - `.refine()` y `.superRefine()` NO se representan: se omiten en silencio. Quedan fuera
  *   «exactamente un peso vale 1», «secundarios ≤ 0,5», pesos solo en competencias_objetivo,
  *   ids únicos, destinos de siguiente_nodo, clave_orden como permutación, k < opciones,
- *   cajas de zona y pesos idénticos en ordenar/secuenciar.
+ *   cajas de zona, pesos idénticos en los tipos con clave (ordenar, secuenciar, conectar,
+ *   armar) y la coherencia de destinos, clave_conexion, flujo y pieza (conectar, armar, insertar).
  * - `.trim()` tampoco: un texto de solo espacios pasa `minLength: 1`.
  * - `z.partialRecord(enum, …)` se traduce a `propertyNames` con el enum, sin `required`.
  * Por eso el JSON Schema sirve para autocompletar y validar la forma en el editor; la
@@ -23,7 +24,8 @@ export const COMENTARIO =
   'Generado con npm run bank:schema desde src/domain/bank.schema.ts (Zod 4, io: input); no editar a mano. ' +
   'Límites: las reglas .refine/.superRefine no se representan (un peso = 1 y el resto ≤ 0,5; pesos solo en ' +
   'competencias_objetivo; ids únicos; siguiente_nodo existente; clave_orden permutación; k < opciones; cajas de zona; ' +
-  'pesos idénticos en ordenar/secuenciar), ni .trim(). La validación completa es npm run bank:validate.';
+  'pesos idénticos en ordenar/secuenciar/conectar/armar; destinos, clave_conexion, flujo y pieza coherentes), ni .trim(). ' +
+  'La validación completa es npm run bank:validate.';
 
 export function generarSchema(): Record<string, unknown> {
   const banco = z.toJSONSchema(BancoSchema, { io: 'input', unrepresentable: 'any' });

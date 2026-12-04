@@ -3,7 +3,19 @@ import type { Nodo, TipoInteraccion } from '../../domain/bank.schema';
 import type { Seleccion } from '../../domain/tipos';
 import { Boton } from '../atoms/Boton';
 import { ChipsGlosario, TextoConGlosario } from '../molecules/Glosario';
-import { EleccionUnica, ElegirK, MejorPeor, Ordenar, Presupuesto, Secuenciar, Zona, type PropsInteraccion } from '../molecules/interacciones';
+import {
+  Armar,
+  Conectar,
+  EleccionUnica,
+  ElegirK,
+  Insertar,
+  MejorPeor,
+  Ordenar,
+  Presupuesto,
+  Secuenciar,
+  Zona,
+  type PropsInteraccion,
+} from '../molecules/interacciones';
 import { feedbackDe, tituloFeedback } from '../molecules/interacciones/logica';
 import { useSonido } from '../sonido';
 import estilos from './NodoInteractivo.module.css';
@@ -22,6 +34,9 @@ const INTERACCION: Record<TipoInteraccion, ComponentType<PropsInteraccion>> = {
   presupuesto: Presupuesto,
   zona: Zona,
   mejor_peor: MejorPeor,
+  conectar: Conectar,
+  armar: Armar,
+  insertar: Insertar,
 };
 
 const ETIQUETA_TIPO: Record<TipoInteraccion, string> = {
@@ -32,6 +47,9 @@ const ETIQUETA_TIPO: Record<TipoInteraccion, string> = {
   presupuesto: 'Reparte puntos',
   zona: 'Señala en el diagrama',
   mejor_peor: 'Mejor y peor',
+  conectar: 'Conecta',
+  armar: 'Arma el flujo',
+  insertar: 'Repara el flujo',
 };
 
 interface Props {
