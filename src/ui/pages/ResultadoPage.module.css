@@ -28,6 +28,7 @@
 .estado { margin: 0; font-size: 0.92rem; color: var(--texto); }
 .estado[data-tipo='error'] { color: var(--llama-ambar); }
 .ayuda { margin: 0; font-size: 0.88rem; color: var(--texto-suave); }
+.equipo { display: grid; gap: 0.6rem; padding-top: 0.75rem; border-top: 1px solid var(--piedra-600); }
 .lista { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: 0.55rem; font-size: 0.95rem; color: var(--texto); }
 .lista strong { color: var(--pergamino); }
 .confirmar {

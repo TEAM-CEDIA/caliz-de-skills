@@ -1,0 +1,21 @@
+name: Resultado del Cáliz
+description: Guarda tu resultado del Cáliz de Skills en el repositorio del equipo (lo abre la app con el JSON ya puesto).
+title: "Resultado: "
+labels: ["resultado"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este issue lo prepara **El Cáliz de Skills** desde la pantalla de resultados. Al enviarlo, un workflow valida el JSON, recalcula los puntajes y lo guarda en `resultados/`, y el sitio se vuelve a publicar.
+
+        **Ojo:** el repositorio es público. Tu alias y tus respuestas quedarán visibles para cualquiera. Si no colaboras en el repositorio, alguien del equipo lo aprobará antes de guardarlo.
+
+        No cambies el JSON: los puntajes se recalculan desde las respuestas.
+  - type: textarea
+    id: resultado
+    attributes:
+      label: resultado
+      description: El JSON de tu sesión, tal como lo dejó la app (o pégalo aquí si la app te pidió copiarlo).
+      render: json
+    validations:
+      required: true

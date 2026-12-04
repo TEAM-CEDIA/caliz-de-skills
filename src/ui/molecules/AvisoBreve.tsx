@@ -3,21 +3,21 @@ import estilos from './AvisoBreve.module.css';
 
 /**
  * `<AvisoBreve />` — aviso breve de datos (LOPDP, spec §6), en lenguaje llano.
- * Versión `AVISO_VERSION` ('aviso-v1'): si cambia el texto, sube la versión.
+ * Versión `AVISO_VERSION` ('aviso-v2'): si cambia el texto, sube la versión.
  */
-export const AVISO_VERSION = 'aviso-v1';
+export const AVISO_VERSION = 'aviso-v2';
 
 const PUNTOS: ReadonlyArray<{ titulo: string; texto: string; icono: string }> = [
   {
     titulo: 'Qué se guarda',
     texto:
-      'Tu nombre o alias, tus respuestas, el tiempo de cada decisión y los puntajes. Solo en este navegador o en el JSON que tú descargues.',
+      'Tu nombre o alias, tus respuestas, el tiempo de cada decisión y los puntajes. Solo en este navegador, en el JSON que tú descargues o, si tú lo decides, en el repositorio público del equipo en GitHub.',
     icono: 'M4 6 H16 V16 H4 Z M4 9.5 H16 M8 12.5 H12',
   },
   {
     titulo: 'Quién lo ve',
     texto:
-      'Quien abra la vista de equipo con la frase maestra en este dispositivo, o la persona a quien le envíes tu JSON.',
+      'Quien abra la vista de equipo con la frase maestra en este dispositivo, o la persona a quien le envíes tu JSON. Si guardas tu resultado en el Cáliz del equipo, tu alias y tus respuestas quedan públicos en GitHub.',
     icono: 'M1.5 10 Q10 2.5 18.5 10 Q10 17.5 1.5 10 Z M10 7.5 A2.5 2.5 0 1 0 10 12.5 A2.5 2.5 0 1 0 10 7.5',
   },
   {
@@ -40,7 +40,7 @@ export function AvisoBreve() {
         Aviso breve sobre tus datos
       </h2>
       <p className={estilos.resumen}>
-        Guardamos tu alias, tus respuestas y tus puntajes solo en este navegador o en el JSON que descargues. No pedimos datos personales.
+        Guardamos tu alias, tus respuestas y tus puntajes solo en este navegador o en el JSON que descargues, salvo que decidas guardarlos en el Cáliz del equipo. No pedimos datos personales.
       </p>
       <details className={estilos.detalle}>
         <summary className={estilos.ver}>Ver el detalle</summary>

@@ -207,7 +207,7 @@ interface ResultsRepository {
 }
 ```
 
-**Adaptadores:** `InMemory` (tests), `LocalStorage` con exportación e importación de JSON (MVP) y `Http` (opción b). Al importar, los puntajes **siempre se recalculan**; los que vengan en el JSON se ignoran.
+**Adaptadores:** `InMemory` (tests), `LocalStorage` con exportación e importación de JSON (MVP) y `Http` (opción b). Al importar, los puntajes **siempre se recalculan**; los que vengan en el JSON se ignoran. El envío al repo del equipo (§7) no es un adaptador: el cliente solo abre un issue form y es el workflow `registrar-resultado.yml` el que escribe en `resultados/`, que `RepositorioEquipo` ya lee.
 
 ## 6. Experiencia y presentación (resumen para la Fase 4)
 
@@ -240,8 +240,8 @@ Son originales, neutros en género y siguen la metáfora del cáliz; ninguna eti
 
 **Aviso breve** (LOPDP, en lenguaje llano):
 - No se pide ningún dato personal: el nombre puede ser un alias.
-- Qué se guarda: ese nombre, las respuestas, los tiempos por decisión y los puntajes, solo en este navegador o en el JSON que la persona descarga.
-- Quién lo ve: quien tenga la frase maestra en este dispositivo, o la persona a quien se envíe el JSON.
+- Qué se guarda: ese nombre, las respuestas, los tiempos por decisión y los puntajes, solo en este navegador o en el JSON que la persona descarga; o, si ella lo decide, en el repositorio público del equipo (§7).
+- Quién lo ve: quien tenga la frase maestra en este dispositivo, o la persona a quien se envíe el JSON. Si la persona guarda su resultado en el Cáliz del equipo, su alias y sus respuestas quedan públicos en GitHub.
 - No hay decisiones automatizadas. Un botón borra los resultados propios.
 
 ## 7. Decisión tomada: consolidación, acceso y hosting
@@ -249,9 +249,9 @@ Son originales, neutros en género y siguen la metáfora del cáliz; ninguna eti
 **Consolidación: (a) local.** Los resultados se guardan dentro de la app como JSON (`LocalStorage`). La vista de equipo junta tres fuentes, sin backend:
 1. los resultados guardados en este navegador, lo que basta si el equipo juega en un dispositivo compartido;
 2. los JSON que el líder importe (arrastrar y soltar);
-3. los JSON que se suban al repo en `resultados/`, que se empaquetan en el build y quedan visibles en cualquier dispositivo.
+3. los JSON que se suban al repo en `resultados/`, que se empaquetan en el build y quedan visibles en cualquier dispositivo. Llegan solos: el botón «Guardar en el Cáliz del equipo» de la pantalla de resultados abre un issue form del repo con la sesión en JSON (sin puntajes), y el workflow `registrar-resultado.yml` lo valida, lo re-puntúa, lo deduplica, lo guarda en `resultados/` y vuelve a publicar Pages. Solo se procesan sin revisión los issues de OWNER, MEMBER o COLLABORATOR; los demás esperan la etiqueta `aprobado` de alguien con escritura. Detalle en `docs/04-despliegue.md` §3.
 
-Al importar o cargar, los puntajes **siempre se recalculan**. El puerto `ResultsRepository` y el contrato HTTP se mantienen para pasar a (b) Keycloak si algún día hace falta.
+Con la frase maestra, la vista de equipo muestra todos los resultados de las tres fuentes, no solo los de este navegador. Al importar o cargar, los puntajes **siempre se recalculan**. El puerto `ResultsRepository` y el contrato HTTP se mantienen para pasar a (b) Keycloak si algún día hace falta.
 
 **Frase maestra.** La vista de equipo se abre con una frase maestra. En el código solo va su SHA-256, calculado tras normalizarla igual que los nombres (§4), nunca el texto plano. Es una barrera blanda: el repo es público y todo corre en el cliente, lo que se acepta porque no hay datos sensibles.
 

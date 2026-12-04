@@ -5,7 +5,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'node_modules', 'research_notes', 'reports'] },
+  { ignores: ['.claude', '.impeccable', 'dist', 'coverage', 'playwright-report', 'test-results', 'node_modules', 'research_notes', 'reports'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

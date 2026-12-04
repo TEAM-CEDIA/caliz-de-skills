@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: El Cáliz de Skills
+    url: https://team-cedia.github.io/caliz-de-skills/
+    about: Juega el diagnóstico; al terminar, la pantalla de resultados abre el formulario «Resultado del Cáliz» con tu JSON.

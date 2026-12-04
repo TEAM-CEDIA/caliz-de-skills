@@ -1,0 +1,146 @@
+name: Registrar resultado
+
+# Guarda en resultados/ el resultado enviado con el issue form «Resultado del Cáliz»
+# (.github/ISSUE_TEMPLATE/resultado.yml) y vuelve a publicar Pages. Ver docs/04-despliegue.md §3.
+#
+# Seguridad:
+# - El cuerpo del issue NO es de confianza: llega por env (nunca con ${{ }} dentro de run:)
+#   y solo lo lee scripts/registrar-resultado.ts, que valida con Zod y re-puntúa.
+# - Anti-spam: se procesa solo si quien abrió el issue es OWNER, MEMBER o COLLABORATOR, o
+#   cuando alguien con permiso de escritura le pone la etiqueta «aprobado».
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+# Un grupo por issue: serializa los eventos del mismo issue (opened, edited, labeled).
+# No se usa un grupo global porque GitHub cancela los pendientes cuando hay más de uno en
+# cola y se perderían envíos; la carrera entre issues distintos la resuelve el bucle de
+# «fetch + reset + validar + push» del paso «Registrar», que reintenta sobre el main nuevo.
+concurrency:
+  group: registrar-resultado-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  registrar:
+    if: >-
+      github.event.issue.state == 'open' &&
+      contains(github.event.issue.labels.*.name, 'resultado') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'aprobado')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMERO: ${{ github.event.issue.number }}
+    steps:
+      - name: Decidir si se procesa
+        id: decidir
+        env:
+          ACCION: ${{ github.event.action }}
+          ASOCIACION: ${{ github.event.issue.author_association }}
+          EMISOR: ${{ github.event.sender.login }}
+        run: |
+          set -euo pipefail
+          procesar=no
+          case "$ACCION" in
+            labeled)
+              # La etiqueta «aprobado» solo vale si la puso alguien con escritura en el repo.
+              if [[ ! "$EMISOR" =~ ^[A-Za-z0-9-]+(\[bot\])?$ ]]; then
+                echo "Emisor con formato inesperado"; exit 1
+              fi
+              permiso=$(gh api "repos/$GH_REPO/collaborators/$EMISOR/permission" --jq '.permission' || echo none)
+              echo "Permiso de quien etiquetó: $permiso"
+              case "$permiso" in admin|maintain|write) procesar=si ;; esac
+              ;;
+            opened|edited)
+              case "$ASOCIACION" in
+                OWNER|MEMBER|COLLABORATOR) procesar=si ;;
+                *)
+                  if [ "$ACCION" = opened ]; then
+                    gh issue comment "$NUMERO" --body "Gracias por enviar tu resultado. Como aún no colaboras en este repositorio, alguien del equipo con permiso de escritura debe revisarlo y ponerle la etiqueta \`aprobado\`; entonces se guardará solo."
+                  fi
+                  ;;
+              esac
+              ;;
+          esac
+          echo "procesar=$procesar" >> "$GITHUB_OUTPUT"
+
+      - if: steps.decidir.outputs.procesar == 'si'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - if: steps.decidir.outputs.procesar == 'si'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      # Sin scripts de instalación: aquí no hace falta compilar nada nativo.
+      - if: steps.decidir.outputs.procesar == 'si'
+        run: npm ci --ignore-scripts
+
+      - name: Registrar
+        id: registrar
+        if: steps.decidir.outputs.procesar == 'si'
+        env:
+          CUERPO_ISSUE: ${{ github.event.issue.body }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          estado_json="$RUNNER_TEMP/estado.json"
+          mensaje="$RUNNER_TEMP/mensaje.md"
+          for intento in 1 2 3 4 5; do
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+            node --import tsx scripts/registrar-resultado.ts --estado "$estado_json" --mensaje "$mensaje"
+            estado=$(jq -r '.estado' "$estado_json")
+            [ "$estado" = aceptado ] || break
+            archivo=$(jq -r '.archivo' "$estado_json")
+            [[ "$archivo" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{12}-[0-9]{10,16}\.json$ ]] || { echo "Nombre inesperado"; exit 1; }
+            git add -- "resultados/$archivo"
+            git commit --quiet -m "resultados: registrar resultado del issue #$NUMERO"
+            if git -c "http.https://github.com/.extraheader=$auth" push --quiet origin HEAD:main; then
+              break
+            fi
+            if [ "$intento" = 5 ]; then echo "No se pudo hacer push tras 5 intentos"; exit 1; fi
+            echo "El push falló (main cambió); reintento $intento"
+            sleep $((intento * 3))
+          done
+          echo "estado=$estado" >> "$GITHUB_OUTPUT"
+
+      # Un push con GITHUB_TOKEN no dispara otros workflows: se lanza Pages a mano.
+      - name: Volver a publicar Pages
+        if: steps.registrar.outputs.estado == 'aceptado'
+        run: gh workflow run pages.yml --ref main
+
+      - name: Comentar y cerrar
+        if: steps.registrar.outputs.estado == 'aceptado' || steps.registrar.outputs.estado == 'duplicado'
+        run: |
+          set -euo pipefail
+          gh issue comment "$NUMERO" --body-file "$RUNNER_TEMP/mensaje.md"
+          gh issue edit "$NUMERO" --remove-label rechazado || true
+          gh issue close "$NUMERO" --reason completed
+
+      - name: Comentar el rechazo
+        if: steps.registrar.outputs.estado == 'rechazado'
+        run: |
+          set -euo pipefail
+          gh issue comment "$NUMERO" --body-file "$RUNNER_TEMP/mensaje.md"
+          gh issue edit "$NUMERO" --add-label rechazado
+
+      - name: Avisar de un error interno
+        if: failure() && steps.decidir.outputs.procesar == 'si'
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: gh issue comment "$NUMERO" --body "No pude registrar este resultado por un error interno ($RUN_URL). Alguien del equipo lo revisará."

@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ResultadoSesion } from '../../domain/tipos';
+import { envioEquipo } from '../../infra/equipoGithub';
 import { Boton } from '../atoms/Boton';
+import { EnlaceBoton } from '../atoms/EnlaceBoton';
 import { descargarResultadoJson } from '../exportar/descargar';
 import { descargarTarjetaPng } from '../exportar/tarjetaCanvas';
 import { TarjetaResultado } from '../organisms/TarjetaResultado';
@@ -18,6 +20,7 @@ export function ResultadoPage({ resultado, onVerEquipo, onBorrarMisResultados }:
   const [estado, setEstado] = useState<Estado>({ tipo: 'nada' });
   const [confirmando, setConfirmando] = useState(false);
   const cajaConfirmar = useRef<HTMLDivElement>(null);
+  const envio = useMemo(() => envioEquipo(resultado), [resultado]);
 
   useEffect(() => {
     if (confirmando) cajaConfirmar.current?.querySelector<HTMLButtonElement>('button:last-of-type')?.focus();
@@ -36,6 +39,22 @@ export function ResultadoPage({ resultado, onVerEquipo, onBorrarMisResultados }:
   function descargarJson() {
     descargarResultadoJson(resultado);
     setEstado({ tipo: 'ok', texto: 'Tus datos en JSON están listos en tus descargas.' });
+  }
+
+  async function copiarParaEquipo() {
+    try {
+      await navigator.clipboard.writeText(envio.json);
+      setEstado({ tipo: 'ok', texto: 'Resultado copiado. Ahora abre el formulario y pégalo en el campo «resultado».' });
+    } catch {
+      setEstado({
+        tipo: 'error',
+        texto: 'No pudimos copiarlo. Descarga el JSON, ábrelo y pega todo su contenido en el campo «resultado» del formulario.',
+      });
+    }
+  }
+
+  function abrioGithub() {
+    setEstado({ tipo: 'ok', texto: 'GitHub se abrió en una pestaña nueva. Revisa el formulario y pulsa «Submit new issue».' });
   }
 
   return (
@@ -69,6 +88,35 @@ export function ResultadoPage({ resultado, onVerEquipo, onBorrarMisResultados }:
               El JSON guarda tus respuestas para que quien lidera el equipo pueda importarlas. No incluye datos personales
               más allá del nombre o alias que elegiste.
             </p>
+            <div className={estilos.equipo}>
+              <div className={estilos.botones}>
+                {!envio.prellenado && (
+                  <Boton variante="secundario" onClick={() => void copiarParaEquipo()} aria-describedby="descargas-estado equipo-ayuda">
+                    1. Copiar mi resultado
+                  </Boton>
+                )}
+                <EnlaceBoton
+                  variante="secundario"
+                  href={envio.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={envio.prellenado ? abrioGithub : undefined}
+                  aria-describedby="equipo-ayuda"
+                >
+                  {envio.prellenado ? 'Guardar en el Cáliz del equipo' : '2. Abrir el formulario en GitHub'}
+                  <span aria-hidden="true">↗</span>
+                  <span className="solo-lector"> (abre GitHub en una pestaña nueva)</span>
+                </EnlaceBoton>
+              </div>
+              <p id="equipo-ayuda" className={estilos.ayuda}>
+                {envio.prellenado
+                  ? 'Así quien lidera ve tu carta desde cualquier dispositivo. '
+                  : 'Tu resultado no cabe en el enlace: cópialo, abre el formulario y pégalo en el campo «resultado». '}
+                Necesitas una cuenta de GitHub. Tu alias y tus respuestas quedarán visibles en el repositorio público del
+                equipo. En GitHub, pulsa «Submit new issue»; si no colaboras en el repositorio, alguien del equipo lo
+                aprobará antes de guardarlo.
+              </p>
+            </div>
           </section>
 
           <section className={estilos.bloque} aria-labelledby="significa-titulo">

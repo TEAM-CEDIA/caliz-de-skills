@@ -37,4 +37,4 @@ Mientras el banco no cumpla el blueprint (≥ 24 escenarios), la app juega una *
 
 ## Resultados del equipo
 
-Cada resultado se guarda como JSON en el navegador de quien juega. La **vista de equipo** (`#equipo`) se abre con la frase maestra y muestra las cartas de este dispositivo, los JSON importados y los que se suban a `resultados/` en el repo. Detalles en [docs/04-despliegue.md](docs/04-despliegue.md).
+Cada resultado se guarda como JSON en el navegador de quien juega. La **vista de equipo** (`#equipo`) se abre con la frase maestra y muestra las cartas de este dispositivo, los JSON importados y los que estén en `resultados/` del repo, adonde llegan solos con el botón «Guardar en el Cáliz del equipo» (un issue que valida y guarda un workflow). Detalles en [docs/04-despliegue.md](docs/04-despliegue.md).

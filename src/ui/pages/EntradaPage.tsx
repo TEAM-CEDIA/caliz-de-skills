@@ -20,12 +20,12 @@ import estilos from './EntradaPage.module.css';
  *
  * Fases: `formulario` → `vuelo` → `roja` → `tarjeta`.
  * 1. Formulario: nombre o alias (validado en vivo con `validarNombre`) y aviso breve
- *    (`aviso-v1`). Al montarse, el foco va al `<h1>`.
+ *    (`aviso-v2`). Al montarse, el foco va al `<h1>`.
  * 2. Vuelo: el pergamino con el nombre vuela a la boca del cáliz (`data-vuelo`).
  * 3. Roja: la llama pasa de azul a roja.
  * 4. Tarjeta: sale una tarjeta de borde quemado con el avatar (`avatarDesdeHash(personaId)`)
  *    y el nombre. El foco va al nombre y una región `role="status"` lo anuncia.
- *    «Comenzar» llama a `onComenzar({ id, nombre, avisoVersion: 'aviso-v1' })`, donde
+ *    «Comenzar» llama a `onComenzar({ id, nombre, avisoVersion: 'aviso-v2' })`, donde
  *    `nombre` es el visible (limpio, con sus mayúsculas) e `id` es `personaId(nombre)`.
  *
  * Con `prefers-reduced-motion` no hay vuelo ni partículas: la llama cambia de color con un
