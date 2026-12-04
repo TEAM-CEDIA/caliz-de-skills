@@ -249,7 +249,7 @@ Son originales, neutros en género y siguen la metáfora del cáliz; ninguna eti
 **Consolidación: (a) local.** Los resultados se guardan dentro de la app como JSON (`LocalStorage`). La vista de equipo junta tres fuentes, sin backend:
 1. los resultados guardados en este navegador, lo que basta si el equipo juega en un dispositivo compartido;
 2. los JSON que el líder importe (arrastrar y soltar);
-3. los JSON que se suban al repo en `public/resultados/`, que se empaquetan en el build y quedan visibles en cualquier dispositivo.
+3. los JSON que se suban al repo en `resultados/`, que se empaquetan en el build y quedan visibles en cualquier dispositivo.
 
 Al importar o cargar, los puntajes **siempre se recalculan**. El puerto `ResultsRepository` y el contrato HTTP se mantienen para pasar a (b) Keycloak si algún día hace falta.
 

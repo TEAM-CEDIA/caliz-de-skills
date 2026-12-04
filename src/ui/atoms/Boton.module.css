@@ -1,0 +1,14 @@
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
+  min-height: 44px; min-width: 44px; padding: 0.6em 1.4em;
+  border: 1px solid transparent; border-radius: var(--radio);
+  font: 600 1rem/1.2 var(--fuente-ui); cursor: pointer;
+  transition: transform var(--duracion) var(--curva), background-color var(--duracion), box-shadow var(--duracion);
+}
+.boton:disabled { cursor: not-allowed; opacity: 0.55; }
+.boton:not(:disabled):active { transform: translateY(1px) scale(0.99); }
+.primario { background: var(--llama-azul); color: var(--piedra-950); }
+.primario:not(:disabled):hover { background: var(--llama-blanca); }
+.secundario { background: transparent; color: var(--texto); border-color: var(--piedra-400); }
+.secundario:not(:disabled):hover { border-color: var(--texto-suave); background: var(--piedra-800); }
+.fantasma { background: transparent; color: var(--texto-suave); text-decoration: underline; text-underline-offset: 0.2em; }
