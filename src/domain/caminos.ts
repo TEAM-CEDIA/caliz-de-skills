@@ -1,4 +1,4 @@
-import { COMPETENCIAS, lente, type Banco, type Competencia, type Escenario, type Nodo } from './bank.schema';
+import { COMPETENCIAS, TIPOS_QUE_RAMIFICAN, lente, type Banco, type Competencia, type Escenario, type Nodo } from './bank.schema';
 
 /**
  * Caminos y oportunidades (spec §4.2).
@@ -17,9 +17,9 @@ export function porCompetencia<T>(f: (c: Competencia) => T): PorCompetencia<T> {
   return Object.fromEntries(COMPETENCIAS.map((c) => [c, f(c)])) as PorCompetencia<T>;
 }
 
-/** Tipos que ramifican por opción (eleccion_unica, zona y mejor_peor según la «mejor»). */
+/** Tipos que ramifican por opción (eleccion_unica, zona, insertar y mejor_peor según la «mejor»). */
 export function ramificaPorOpcion(nodo: Nodo): boolean {
-  return nodo.tipo_interaccion === 'eleccion_unica' || nodo.tipo_interaccion === 'zona' || nodo.tipo_interaccion === 'mejor_peor';
+  return TIPOS_QUE_RAMIFICAN.has(nodo.tipo_interaccion);
 }
 
 /**

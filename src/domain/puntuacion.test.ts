@@ -204,7 +204,7 @@ describe('puntuar', () => {
   });
 
   it('propiedades en sesiones simuladas: orientación suma 1, casa = argmax, puro y versionado', () => {
-    expect(MOTOR_VERSION).toBe('1.0.0');
+    expect(MOTOR_VERSION).toBe('1.1.0');
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 2 ** 31 }), (semilla) => {
         const { respuestas } = simularSesion(banco, semilla, mulberry32(semilla + 1));

@@ -2,7 +2,7 @@
  * Lógica pura de las interacciones (sin React ni DOM), para poder probarla en Node.
  * Nada de esto puntúa: solo prepara lo que la persona ve y valida lo que elige.
  */
-import type { Diagrama, Nodo, Opcion } from '../../../domain/bank.schema';
+import { huecosDe, type Diagrama, type Nodo, type Opcion } from '../../../domain/bank.schema';
 import type { Seleccion } from '../../../domain/tipos';
 
 /* ---------- Azar con semilla (estable para e2e) ---------- */
@@ -147,10 +147,89 @@ export function elegirMejorPeor(estado: EstadoMejorPeor, rol: 'mejor' | 'peor', 
   return { ...(mejor !== undefined && { mejor }), ...(peor !== undefined && { peor }) };
 }
 
+/* ---------- conectar ---------- */
+
+/** id de opción → id de destino. */
+export type Conexiones = Record<string, string>;
+
+/**
+ * Une una opción a un destino. Si ya estaba unida a ESE destino, la desune (tocar dos
+ * veces deshace); si estaba unida a otro, la mueve. Varias opciones pueden ir al mismo destino.
+ */
+export function alternarConexion(conexiones: Conexiones, opcionId: string, destinoId: string): Conexiones {
+  if (conexiones[opcionId] === destinoId) return sinClave(conexiones, opcionId);
+  return { ...conexiones, [opcionId]: destinoId };
+}
+
+/** Copia de un registro sin una clave (sin `delete` dinámico). */
+function sinClave(r: Record<string, string>, clave: string): Record<string, string> {
+  return Object.fromEntries(Object.entries(r).filter(([k]) => k !== clave));
+}
+
+export const conexionesCompletas = (nodo: Nodo, c: Conexiones): boolean => nodo.opciones.every((o) => c[o.id] !== undefined);
+
+/**
+ * Orden de la columna izquierda: barajado con el id del nodo como semilla, para que el
+ * orden del JSON (a menudo el de la clave) no regale nada. Estable entre renders y en e2e.
+ */
+export function ordenColumna(nodo: Nodo): string[] {
+  return barajarConSemilla(
+    nodo.opciones.map((o) => o.id),
+    `${nodo.id}:columna`,
+  );
+}
+
+/* ---------- armar ---------- */
+
+/** id de hueco → id de la pieza (opción) colocada. */
+export type Ranuras = Record<string, string>;
+
+/** Hueco donde está la pieza, si está colocada. */
+export function huecoDePieza(ranuras: Ranuras, piezaId: string): string | undefined {
+  return Object.keys(ranuras).find((h) => ranuras[h] === piezaId);
+}
+
+/**
+ * Coloca una pieza en un hueco. Si la pieza estaba en otro hueco, se mueve (y la que
+ * ocupaba el destino pasa a ese hueco: intercambio). Si el destino tenía otra pieza y
+ * la nueva venía de la bandeja, la desplazada vuelve a la bandeja.
+ */
+export function colocarPieza(ranuras: Ranuras, huecoId: string, piezaId: string): Ranuras {
+  const origen = huecoDePieza(ranuras, piezaId);
+  if (origen === huecoId) return { ...ranuras };
+  const desplazada = ranuras[huecoId];
+  let copia = origen === undefined ? { ...ranuras } : sinClave(ranuras, origen);
+  if (origen !== undefined && desplazada !== undefined) copia = { ...copia, [origen]: desplazada };
+  return { ...copia, [huecoId]: piezaId };
+}
+
+/** Vacía un hueco: su pieza vuelve a la bandeja. */
+export function quitarPieza(ranuras: Ranuras, huecoId: string): Ranuras {
+  return sinClave(ranuras, huecoId);
+}
+
+export const armadoCompleto = (nodo: Nodo, r: Ranuras): boolean => huecosDe(nodo).every((h) => r[h.id] !== undefined);
+
+/**
+ * Orden de la bandeja de piezas: barajado con semilla; si las primeras piezas quedaran
+ * justo en el orden de la clave, se rota para no regalar el armado.
+ */
+export function ordenBandeja(nodo: Nodo): string[] {
+  const ids = nodo.opciones.map((o) => o.id);
+  const clave = huecosDe(nodo).map((h) => h.clave);
+  let orden = barajarConSemilla(ids, `${nodo.id}:bandeja`);
+  for (let i = 0; i < ids.length && mismoOrden(orden.slice(0, clave.length), clave); i++) {
+    orden = [...orden.slice(1), ...orden.slice(0, 1)];
+  }
+  return orden;
+}
+
 /* ---------- feedback ---------- */
 
 export const LINEA_ORDEN = 'Orden registrado: el Cáliz toma nota.';
 export const LINEA_SECUENCIA = 'Secuencia registrada: el Cáliz toma nota.';
+export const LINEA_CONEXION = 'Hilos trazados: el Cáliz toma nota.';
+export const LINEA_ARMADO = 'Flujo armado: el Cáliz toma nota.';
 
 /**
  * Líneas de feedback tras confirmar. Comentan la lente, nunca la calidad (R6),
@@ -160,7 +239,8 @@ export function feedbackDe(nodo: Nodo, seleccion: Seleccion): string[] {
   const porId = (id: string) => nodo.opciones.find((o) => o.id === id);
   switch (seleccion.tipo) {
     case 'eleccion_unica':
-    case 'zona': {
+    case 'zona':
+    case 'insertar': {
       const o = porId(seleccion.opcion);
       return o ? [o.feedback] : [];
     }
@@ -178,6 +258,10 @@ export function feedbackDe(nodo: Nodo, seleccion: Seleccion): string[] {
       return [LINEA_ORDEN];
     case 'secuenciar':
       return [LINEA_SECUENCIA];
+    case 'conectar':
+      return [LINEA_CONEXION];
+    case 'armar':
+      return [LINEA_ARMADO];
   }
 }
 

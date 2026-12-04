@@ -13,6 +13,11 @@ import type { EntradaEscenario } from '../validador';
  * - P3, largo 2: eleccion_unica de lente que ramifica → eleccion_unica fija | ordenar (con empate de niveles).
  * Resultado: 92 nodos, ~47 % eleccion_unica, ~45 % de lente fija, cada competencia
  * principal en 4 escenarios.
+ *
+ * Tipos nuevos (v1.1 del motor), en los bloques 4–6 (escenarios 16–27) para no tocar los
+ * escenarios que citan los tests: en P0 `armar` reemplaza a `ordenar`, en P2 `insertar`
+ * reemplaza a `zona` y en P3 `conectar` reemplaza a `ordenar`. Las opciones son las mismas,
+ * así que la cobertura (cobMin, fijaMin) no cambia; cada tipo aparece 3 veces.
  */
 
 const PALABRAS = [
@@ -81,12 +86,23 @@ function escenario(i: number): Escenario {
   const objetivo: Competencia[] = [a, b, c];
   const extra: Competencia[] = [c];
   const largo4 = i === 25;
+  const nuevos = i >= 16;
   let nodos: Nodo[];
   switch (patron) {
     case 0:
       nodos = [
-        nodo('inicio', 'eleccion_unica', opcionesDeLente(a, b, extra, ['ordenar-a', 'secuenciar-b'])),
-        nodo('ordenar-a', 'ordenar', opcionesFijas(a, c, [5, 4, 3, 1])),
+        nodo('inicio', 'eleccion_unica', opcionesDeLente(a, b, extra, [nuevos ? 'armar-a' : 'ordenar-a', 'secuenciar-b'])),
+        nuevos
+          ? nodo('armar-a', 'armar', opcionesFijas(a, c, [5, 4, 3, 1]), {
+              flujo: [
+                { id: 'origen', etiqueta: 'Origen' },
+                { id: 'h1', clave: 'f1' },
+                { id: 'h2', clave: 'f2' },
+                { id: 'h3', clave: 'f3' },
+                { id: 'destino', etiqueta: 'Destino' },
+              ],
+            })
+          : nodo('ordenar-a', 'ordenar', opcionesFijas(a, c, [5, 4, 3, 1])),
         nodo('secuenciar-b', 'secuenciar', opcionesFijas(b, c, [5, 4, 3, 2]), { clave_orden: ['f2', 'f1', 'f4', 'f3'] }),
       ];
       break;
@@ -103,7 +119,18 @@ function escenario(i: number): Escenario {
       break;
     case 2:
       nodos = [
-        nodo('mapa', 'zona', opcionesDeLente(a, b, extra), {
+        nuevos
+          ? nodo('mapa', 'insertar', opcionesDeLente(a, b, extra), {
+              siguiente_nodo: 'mejor-peor',
+              pieza: 'Control de calidad',
+              flujo: [
+                { id: 's1', etiqueta: 'Entrada', opcion_id: 'a-alto' },
+                { id: 's2', etiqueta: 'Proceso', opcion_id: 'b-medio' },
+                { id: 's3', etiqueta: 'Almacén', opcion_id: 'b-bajo' },
+                { id: 's4', etiqueta: 'Salida', opcion_id: 'a-bajo' },
+              ],
+            })
+          : nodo('mapa', 'zona', opcionesDeLente(a, b, extra), {
           siguiente_nodo: 'mejor-peor',
           diagrama: {
             ancho: 400,
@@ -130,9 +157,18 @@ function escenario(i: number): Escenario {
       break;
     default:
       nodos = [
-        nodo('dilema', 'eleccion_unica', opcionesDeLente(a, b, extra, ['fija-b', 'orden-a'])),
+        nodo('dilema', 'eleccion_unica', opcionesDeLente(a, b, extra, ['fija-b', nuevos ? 'conectar-a' : 'orden-a'])),
         nodo('fija-b', 'eleccion_unica', opcionesFijas(b, a, [5, 4, 2, 1])),
-        nodo('orden-a', 'ordenar', opcionesFijas(a, b, [5, 4, 4, 1])),
+        nuevos
+          ? nodo('conectar-a', 'conectar', opcionesFijas(a, b, [5, 4, 4, 1]), {
+              destinos: [
+                { id: 'd1', etiqueta: 'Causa uno' },
+                { id: 'd2', etiqueta: 'Causa dos' },
+                { id: 'd3', etiqueta: 'Causa tres' },
+              ],
+              clave_conexion: { f1: 'd1', f2: 'd2', f3: 'd2', f4: 'd3' },
+            })
+          : nodo('orden-a', 'ordenar', opcionesFijas(a, b, [5, 4, 4, 1])),
       ];
   }
   return {

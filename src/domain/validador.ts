@@ -11,7 +11,7 @@ import {
 } from './bank.schema';
 import { ArchivoExposicionSchema, type Exposicion } from './banco';
 import { caminos, ErrorCiclo, esNodoDeLente, sucesores } from './caminos';
-import { contarPalabras, LIMITE_P95_S, percentil, segundosNarrativa, segundosNodo, SOBRECARGA_FIJA_S } from './duracion';
+import { contarOraciones, contarPalabras, LIMITE_P95_S, percentil, segundosNarrativa, segundosNodo, SOBRECARGA_FIJA_S } from './duracion';
 import { mulberry32 } from './prng';
 import { nodoPorId } from './recorrido';
 import { BLUEPRINT, contarSesionesFactibles, ErrorBlueprint } from './seleccion';
@@ -101,12 +101,18 @@ export const TERMINOS_PROHIBIDOS = [
   'la mejor opción',
 ] as const;
 
-export const MAX_PALABRAS_NARRATIVA = 80;
+/** Límites de legibilidad (regla 7, guía de redacción en docs/05-guia-redaccion.md). */
+export const MAX_PALABRAS_NARRATIVA = 50;
+export const MAX_ORACIONES_NARRATIVA = 3;
+export const MAX_PALABRAS_ENUNCIADO = 15;
+export const MAX_PALABRAS_OPCION = 12;
 export const MIN_ESCENARIOS = 24;
 export const MIN_NODOS = 70;
 export const MIN_PRINCIPAL_POR_COMPETENCIA = 3;
 export const MIN_FRACCION_LENTE_FIJA = 0.3;
-export const RANGO_ELECCION_UNICA = [0.4, 0.6] as const;
+export const RANGO_ELECCION_UNICA = [0.3, 0.5] as const;
+/** Formatos de cartas de texto. Cada escenario necesita al menos un nodo que NO sea de estos (regla 6). */
+export const TIPOS_DE_CARTAS: ReadonlySet<TipoInteraccion> = new Set<TipoInteraccion>(['eleccion_unica', 'elegir_k', 'mejor_peor']);
 export const MIN_POR_FORMATO = 3;
 export const MAX_PROFUNDIDAD_RAMIFICACION = 2;
 export const LARGO_CAMINO = [2, 4] as const;
@@ -118,6 +124,31 @@ const PATRONES_PROHIBIDOS = TERMINOS_PROHIBIDOS.map((t) => ({
   termino: t,
   re: new RegExp(`(?<![\\p{L}\\p{N}_])${sinTildes(t).split(' ').join('\\s+')}(?![\\p{L}\\p{N}_])`, 'u'),
 }));
+
+/**
+ * Límites de legibilidad de la regla 7: narrativa, enunciados y opciones. Lo usa también
+ * el test del nodo de práctica, que vive fuera del banco.
+ */
+export function problemasLegibilidad(
+  donde: string,
+  narrativa: string,
+  nodos: readonly { id: string; enunciado: string; opciones: readonly { id: string; texto: string }[] }[],
+): string[] {
+  const p: string[] = [];
+  const palabras = contarPalabras(narrativa);
+  if (palabras > MAX_PALABRAS_NARRATIVA) p.push(`${donde}: la narrativa tiene ${palabras} palabras (máximo ${MAX_PALABRAS_NARRATIVA})`);
+  const oraciones = contarOraciones(narrativa);
+  if (oraciones > MAX_ORACIONES_NARRATIVA) p.push(`${donde}: la narrativa tiene ${oraciones} oraciones (máximo ${MAX_ORACIONES_NARRATIVA})`);
+  for (const n of nodos) {
+    const e = contarPalabras(n.enunciado);
+    if (e > MAX_PALABRAS_ENUNCIADO) p.push(`${donde}/${n.id}: el enunciado tiene ${e} palabras (máximo ${MAX_PALABRAS_ENUNCIADO})`);
+    for (const o of n.opciones) {
+      const k = contarPalabras(o.texto);
+      if (k > MAX_PALABRAS_OPCION) p.push(`${donde}/${n.id}/${o.id}: la opción tiene ${k} palabras (máximo ${MAX_PALABRAS_OPCION})`);
+    }
+  }
+  return p;
+}
 
 /** Términos de juicio presentes en un texto. */
 export function terminosDeJuicio(texto: string): string[] {
@@ -131,8 +162,8 @@ const TITULOS: Record<IdRegla, string> = {
   R3: 'Caminos del mismo largo (2–4)',
   R4: 'Niveles por nodo',
   R5: 'Cobertura del banco',
-  R6: 'Mezcla de formatos',
-  R7: 'Narrativa ≤ 80 palabras y feedback sin juicio',
+  R6: 'Mezcla de formatos y una mecánica manipulativa por escenario',
+  R7: `Legibilidad (narrativa ≤ ${MAX_PALABRAS_NARRATIVA} palabras en ≤ ${MAX_ORACIONES_NARRATIVA} oraciones, enunciado ≤ ${MAX_PALABRAS_ENUNCIADO}, opción ≤ ${MAX_PALABRAS_OPCION}) y feedback sin juicio`,
   R8: `Factibilidad: sesiones distintas que cumplen el blueprint`,
   R9: 'Duración: P95 ≤ 10,5 min',
   R10: 'Ítems que requieren validación experta',
@@ -246,11 +277,15 @@ export function validarBanco(meta: unknown, entradas: readonly EntradaEscenario[
   for (const t of TIPOS_INTERACCION) {
     if (t !== 'eleccion_unica' && formatos[t] < MIN_POR_FORMATO) msgs.R6.push(`${t} aparece ${formatos[t]} veces; se necesitan ${MIN_POR_FORMATO} o más`);
   }
+  for (const e of validos) {
+    if (e.nodos.every((n) => TIPOS_DE_CARTAS.has(n.tipo_interaccion))) {
+      msgs.R6.push(`${e.id}: todos sus nodos son de cartas; necesita al menos uno manipulativo (ordenar, secuenciar, presupuesto, zona, conectar, armar o insertar)`);
+    }
+  }
 
   // ── Regla 7: narrativa y feedback ─────────────────────────────────────────────────
   for (const e of validos) {
-    const palabras = contarPalabras(e.narrativa);
-    if (palabras > MAX_PALABRAS_NARRATIVA) msgs.R7.push(`${e.id}: la narrativa tiene ${palabras} palabras (máximo ${MAX_PALABRAS_NARRATIVA})`);
+    msgs.R7.push(...problemasLegibilidad(e.id, e.narrativa, e.nodos));
     for (const n of e.nodos) {
       for (const o of n.opciones) {
         const t = terminosDeJuicio(o.feedback);

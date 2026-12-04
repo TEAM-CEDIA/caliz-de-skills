@@ -1,6 +1,7 @@
-import { COMPETENCIAS, lente, type Banco, type Competencia, type Nivel, type Nodo, type Opcion, type Pesos, type TipoInteraccion } from './bank.schema';
+import { COMPETENCIAS, huecosDe, lente, type Banco, type Competencia, type Nivel, type Nodo, type Opcion, type Pesos, type TipoInteraccion } from './bank.schema';
 import { indexarBanco } from './banco';
 import { esNodoDeLente, porCompetencia, type PorCompetencia } from './caminos';
+import { acuerdoArmado, acuerdoConexiones, nivelDesdeAcuerdo } from './concordancia';
 import { distanciaKendall, nivelDesdeDistancia, rangoDesdeClave, rangoDesdeNiveles } from './kendall';
 import type { Evidencia, PuntajeCompetencia, Puntuacion, Respuesta, Seleccion } from './tipos';
 
@@ -9,7 +10,7 @@ import type { Evidencia, PuntajeCompetencia, Puntuacion, Respuesta, Seleccion } 
  * recalculable desde el JSON de respuestas. Cambiar cualquier constante de este archivo
  * obliga a subir `MOTOR_VERSION`.
  */
-export const MOTOR_VERSION = '1.0.0';
+export const MOTOR_VERSION = '1.1.0';
 
 /** Media a priori del nivel. Tras el piloto pasará a ser la media de la cohorte. */
 export const MU0 = 3;
@@ -44,6 +45,9 @@ export const UMBRAL_RAPIDA_MS: Readonly<Record<TipoInteraccion, number>> = {
   presupuesto: 6000,
   ordenar: 6000,
   secuenciar: 6000,
+  conectar: 6000,
+  armar: 6000,
+  insertar: 3000,
 };
 
 /** Decimales con los que se guardan mu, sd, n y la orientación. */
@@ -83,6 +87,7 @@ export function problemaSeleccion(nodo: Nodo, seleccion: Seleccion): string | nu
   switch (seleccion.tipo) {
     case 'eleccion_unica':
     case 'zona':
+    case 'insertar':
       return existe(seleccion.opcion) ? null : `opción desconocida ${seleccion.opcion}`;
     case 'elegir_k': {
       const k = nodo.k ?? 2;
@@ -109,6 +114,25 @@ export function problemaSeleccion(nodo: Nodo, seleccion: Seleccion): string | nu
       const o = seleccion.orden;
       const ok = o.length === ids.size && new Set(o).size === o.length && o.every(existe);
       return ok ? null : 'el orden debe ser una permutación de las opciones';
+    }
+    case 'conectar': {
+      const destinos = new Set((nodo.destinos ?? []).map((d) => d.id));
+      const entradas = Object.entries(seleccion.conexiones);
+      const mala = entradas.find(([id]) => !existe(id));
+      if (mala) return `opción desconocida ${mala[0]}`;
+      const sinDestino = entradas.find(([, d]) => !destinos.has(d));
+      if (sinDestino) return `destino desconocido ${sinDestino[1]}`;
+      return entradas.length === ids.size ? null : `hay que conectar las ${ids.size} opciones y llegaron ${entradas.length}`;
+    }
+    case 'armar': {
+      const huecos = new Set(huecosDe(nodo).map((h) => h.id));
+      const entradas = Object.entries(seleccion.ranuras);
+      const ajeno = entradas.find(([h]) => !huecos.has(h));
+      if (ajeno) return `hueco desconocido ${ajeno[0]}`;
+      const mala = entradas.find(([, id]) => !existe(id));
+      if (mala) return `opción desconocida ${mala[1]}`;
+      if (new Set(entradas.map(([, id]) => id)).size !== entradas.length) return 'una pieza no puede ir en dos huecos';
+      return entradas.length === huecos.size ? null : `hay que llenar los ${huecos.size} huecos y llegaron ${entradas.length}`;
     }
   }
 }
@@ -140,7 +164,8 @@ export function aporteRespuesta(escenarioId: string, nodo: Nodo, seleccion: Sele
 
   switch (seleccion.tipo) {
     case 'eleccion_unica':
-    case 'zona': {
+    case 'zona':
+    case 'insertar': {
       const o = opcion(nodo, seleccion.opcion);
       return { evidencias: [ev(o, o.nivel, 1)], orientacion: orientar([[o, 1]]) };
     }
@@ -175,6 +200,16 @@ export function aporteRespuesta(escenarioId: string, nodo: Nodo, seleccion: Sele
       const primera = nodo.opciones[0] as Opcion;
       // ordenar y secuenciar son de lente fija con pesos idénticos: la evidencia es del nodo.
       return { evidencias: [ev(primera, nivelDesdeDistancia(d), 1)], orientacion: deLente ? orientar([]) : null };
+    }
+    case 'conectar':
+    case 'armar': {
+      // Lente fija con pesos idénticos (como ordenar): nivel = 1 + 4·a, a = concordancia con la clave.
+      const a =
+        seleccion.tipo === 'conectar'
+          ? acuerdoConexiones(seleccion.conexiones, nodo.clave_conexion ?? {})
+          : acuerdoArmado(seleccion.ranuras, Object.fromEntries(huecosDe(nodo).map((h) => [h.id, h.clave])));
+      const primera = nodo.opciones[0] as Opcion;
+      return { evidencias: [ev(primera, nivelDesdeAcuerdo(a), 1)], orientacion: deLente ? orientar([]) : null };
     }
   }
 }

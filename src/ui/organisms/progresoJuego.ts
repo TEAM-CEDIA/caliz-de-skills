@@ -1,11 +1,9 @@
 /** Lógica pura del recorrido de la partida: cuántas decisiones tiene el plan. */
-import type { Banco, Escenario, Nodo } from '../../domain/bank.schema';
+import { TIPOS_QUE_RAMIFICAN, type Banco, type Escenario, type Nodo } from '../../domain/bank.schema';
 import type { PlanSesion } from '../../domain/tipos';
 
-const RAMIFICA = new Set(['eleccion_unica', 'zona', 'mejor_peor']);
-
 function sucesores(nodo: Nodo): string[] {
-  const ids = RAMIFICA.has(nodo.tipo_interaccion)
+  const ids = TIPOS_QUE_RAMIFICAN.has(nodo.tipo_interaccion)
     ? nodo.opciones.map((o) => o.siguiente_nodo ?? nodo.siguiente_nodo)
     : [nodo.siguiente_nodo];
   return [...new Set(ids.filter((x): x is string => Boolean(x)))];

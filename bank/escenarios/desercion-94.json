@@ -1,53 +1,56 @@
 {
   "id": "desercion-94",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "titulo": "El modelo del 94 %",
-  "narrativa": "Un grupo de una universidad miembro entrenó, en la infraestructura de cómputo de CEDIA, un modelo que predice qué estudiantes abandonarán la carrera. Reportan 94 % de exactitud y quieren anunciarlo en una nota de prensa la próxima semana. Te piden una revisión rápida, «solo para confirmar». Un dato del anexo: en su conjunto de datos, el 6 % de los estudiantes abandonó.",
+  "narrativa": "Una universidad miembro entrenó en CEDIA un modelo que predice la deserción. Reportan 94 % de accuracy y te piden un vistazo antes de la nota de prensa. Dato del anexo: solo el 6 % de sus estudiantes abandonó.",
   "contexto": "cedia",
   "competencias_objetivo": ["research", "data_sci"],
   "nodo_inicial": "primera-revision",
   "glosario": [
-    { "termino": "fuga de información", "definicion": "Cuando el modelo usa datos que no existirían en el momento real de la predicción." },
-    { "termino": "sensibilidad", "definicion": "De todos los casos que de verdad abandonan, qué porcentaje detecta el modelo." },
-    { "termino": "F1", "definicion": "Métrica que combina precisión y sensibilidad en un solo número." }
+    { "termino": "accuracy", "definicion": "Porcentaje de predicciones que coinciden con lo que de verdad pasó, sobre el total." },
+    { "termino": "baseline", "definicion": "Modelo de referencia muy simple, para saber si el modelo real aporta algo." },
+    { "termino": "data leakage", "definicion": "Cuando el modelo usa datos que no existirían en el momento real de la predicción." },
+    { "termino": "precision", "definicion": "De las alertas del modelo, qué porcentaje es un abandono real." },
+    { "termino": "recall", "definicion": "De los estudiantes que de verdad abandonan, qué porcentaje detecta el modelo." },
+    { "termino": "F1", "definicion": "Métrica que combina precision y recall en un solo número." }
   ],
   "requiere_validacion_experto": true,
   "nodos": [
     {
       "id": "primera-revision",
       "tipo_interaccion": "mejor_peor",
-      "enunciado": "Elige la MEJOR y la PEOR primera revisión.",
+      "enunciado": "¿Qué revisarías primero? Marca la mejor y la peor revisión.",
       "opciones": [
         {
           "id": "modelo-trivial",
-          "texto": "Comparar el 94 % con un modelo trivial que dice «nadie abandona» y pedir precisión y sensibilidad para quienes abandonan.",
+          "texto": "Comparar contra un baseline que dice «nadie abandona».",
           "pesos": { "data_sci": 1, "research": 0.5 },
           "nivel": 5,
           "siguiente_nodo": "que-pedir",
           "feedback": "Riddikulus al número bonito: ¿qué haría un modelo perezoso?",
-          "justificacion": "Con 6 % de abandono, predecir siempre «no abandona» ya da 94 %. La línea base y las métricas por clase son la primera comprobación."
+          "justificacion": "Con 6 % de abandono, predecir siempre «no abandona» ya da 94 %. El baseline y las métricas por clase son la primera comprobación."
         },
         {
           "id": "fuga",
-          "texto": "Buscar variables que solo se conocen después del abandono, como «matriculado el semestre siguiente».",
+          "texto": "Buscar data leakage: variables que se conocen después del abandono.",
           "pesos": { "research": 1, "data_sci": 0.5 },
           "nivel": 4,
-          "siguiente_nodo": "dos-pruebas",
+          "siguiente_nodo": "sospechas",
           "feedback": "Detectas viajeros del tiempo entre las variables.",
-          "justificacion": "La fuga de información es una causa frecuente de resultados inflados en predicción educativa; revisarla es esencial."
+          "justificacion": "El data leakage es una causa frecuente de resultados inflados en predicción educativa; revisarlo es esencial."
         },
         {
           "id": "otra-semilla",
-          "texto": "Pedir que repitan el entrenamiento con otra semilla aleatoria para ver si el 94 % se mantiene.",
+          "texto": "Repetir el entrenamiento con otra semilla aleatoria.",
           "pesos": { "research": 1 },
           "nivel": 3,
-          "siguiente_nodo": "dos-pruebas",
+          "siguiente_nodo": "sospechas",
           "feedback": "El mismo experimento, con otra tirada de dados.",
           "justificacion": "Mide la estabilidad, pero un resultado estable puede seguir siendo engañoso si la métrica o los datos están sesgados."
         },
         {
           "id": "modelo-complejo",
-          "texto": "Probar un modelo más complejo, como gradient boosting, para ver si supera el 94 %.",
+          "texto": "Probar un modelo más potente, como gradient boosting.",
           "pesos": { "data_sci": 1 },
           "nivel": 2,
           "siguiente_nodo": "que-pedir",
@@ -59,21 +62,21 @@
     {
       "id": "que-pedir",
       "tipo_interaccion": "ordenar",
-      "enunciado": "El modelo trivial también da 94 %. Ordena, de más a menos útil, lo que le pides al grupo ahora.",
+      "enunciado": "El baseline también da 94 %. Ordena qué pides, de más a menos útil.",
       "siguiente_nodo": "nota-prensa",
       "requiere_validacion_experto": true,
       "opciones": [
         {
           "id": "curva-pr",
-          "texto": "La curva de precisión y sensibilidad para «abandona» y el umbral que usarían.",
+          "texto": "Curva de precision y recall para «abandona».",
           "pesos": { "data_sci": 1, "research": 0.5 },
           "nivel": 5,
-          "feedback": "Un mapa completo del merodeo entre aciertos y alarmas.",
+          "feedback": "Un mapa completo entre detecciones y falsas alarmas.",
           "justificacion": "Muestra el compromiso real entre detectar casos y generar falsas alarmas, que es lo que importa para intervenir."
         },
         {
           "id": "prueba-temporal",
-          "texto": "La matriz de confusión en una cohorte de años posteriores a la de entrenamiento.",
+          "texto": "Matriz de confusión en una cohorte de años posteriores.",
           "pesos": { "data_sci": 1, "research": 0.5 },
           "nivel": 4,
           "feedback": "El modelo frente a estudiantes que nunca vio.",
@@ -81,7 +84,7 @@
         },
         {
           "id": "f1",
-          "texto": "Exactitud balanceada o F1, en lugar de exactitud simple.",
+          "texto": "F1 o accuracy balanceada en vez de accuracy simple.",
           "pesos": { "data_sci": 1, "research": 0.5 },
           "nivel": 3,
           "feedback": "Una balanza que no se deja engañar por la mayoría.",
@@ -89,7 +92,7 @@
         },
         {
           "id": "mas-epocas",
-          "texto": "Más épocas de entrenamiento para subir la exactitud.",
+          "texto": "Más épocas de entrenamiento para subir la accuracy.",
           "pesos": { "data_sci": 1, "research": 0.5 },
           "nivel": 1,
           "feedback": "Más horas de práctica para el mismo hechizo.",
@@ -98,62 +101,66 @@
       ]
     },
     {
-      "id": "dos-pruebas",
-      "tipo_interaccion": "elegir_k",
-      "k": 2,
-      "enunciado": "Sospechas que el 94 % es optimista. ¿Qué 2 pruebas pides?",
+      "id": "sospechas",
+      "tipo_interaccion": "conectar",
+      "enunciado": "Sospechas que el 94 % es optimista. Une cada señal con su prueba.",
       "siguiente_nodo": "nota-prensa",
+      "requiere_validacion_experto": true,
+      "destinos": [
+        { "id": "baseline", "etiqueta": "Comparar con un baseline" },
+        { "id": "variables", "etiqueta": "Auditar las variables" },
+        { "id": "temporal", "etiqueta": "Validar con años posteriores" },
+        { "id": "semillas", "etiqueta": "Repetir con otras semillas" }
+      ],
+      "clave_conexion": {
+        "senal-desbalance": "baseline",
+        "senal-futuro": "variables",
+        "senal-mismos-anios": "temporal",
+        "senal-varianza": "semillas"
+      },
       "opciones": [
         {
-          "id": "validacion-temporal",
-          "texto": "Validar con una cohorte posterior a la de entrenamiento.",
+          "id": "senal-desbalance",
+          "texto": "Solo el 6 % de los estudiantes abandona.",
           "pesos": { "research": 1, "data_sci": 0.5 },
           "nivel": 5,
-          "feedback": "Giratiempo en reversa: entrenar con el pasado, probar con el futuro.",
-          "justificacion": "Es el diseño de validación que reproduce el uso real y expone fugas temporales."
+          "feedback": "La mayoría silenciosa pesa en la balanza.",
+          "justificacion": "Con clases tan desbalanceadas, un modelo que nunca alerta ya da 94 %: el baseline lo deja en evidencia."
         },
         {
-          "id": "variables-disponibles",
-          "texto": "Revisar con la unidad académica qué variables existen en el momento en que se haría la predicción.",
-          "pesos": { "research": 1 },
+          "id": "senal-futuro",
+          "texto": "Una variable es «matriculado el semestre siguiente».",
+          "pesos": { "research": 1, "data_sci": 0.5 },
           "nivel": 4,
-          "feedback": "Interrogas a los guardianes del registro académico.",
-          "justificacion": "El conocimiento del dominio es la mejor defensa contra la fuga de información."
+          "feedback": "Un giratiempo escondido entre las columnas.",
+          "justificacion": "Es data leakage: el dato solo existe después del abandono. Se detecta auditando qué variables están disponibles al predecir."
         },
         {
-          "id": "cv-aleatoria",
-          "texto": "Validación cruzada con 10 particiones aleatorias.",
-          "pesos": { "data_sci": 1, "research": 0.5 },
+          "id": "senal-mismos-anios",
+          "texto": "Train y test salen de los mismos años.",
+          "pesos": { "research": 1, "data_sci": 0.5 },
+          "nivel": 4,
+          "feedback": "El examen trae las mismas preguntas que la práctica.",
+          "justificacion": "Mezclar años en train y test no refleja el uso real, que predice cohortes futuras; la validación temporal lo corrige."
+        },
+        {
+          "id": "senal-varianza",
+          "texto": "Con otra partición, el resultado baja a 81 %.",
+          "pesos": { "research": 1, "data_sci": 0.5 },
           "nivel": 3,
-          "feedback": "Diez repasos del mismo libro, en otro orden.",
-          "justificacion": "Estima la variabilidad, pero con datos temporales las particiones aleatorias pueden mezclar futuro y pasado."
-        },
-        {
-          "id": "linea-base",
-          "texto": "Comparar contra el modelo trivial y reportar sensibilidad.",
-          "pesos": { "data_sci": 1 },
-          "nivel": 4,
-          "feedback": "El modelo perezoso como vara de medir.",
-          "justificacion": "Revela de inmediato el efecto del desbalance de clases sobre la exactitud."
-        },
-        {
-          "id": "mas-universidades",
-          "texto": "Pedir datos de otras universidades antes de seguir analizando.",
-          "pesos": { "research": 1 },
-          "nivel": 2,
-          "feedback": "Convocas lechuzas de todo el país.",
-          "justificacion": "Útil más adelante para generalizar, pero retrasa la revisión sin aclarar si el resultado actual es válido."
+          "feedback": "Los dados no siempre caen del mismo lado.",
+          "justificacion": "Un resultado que cambia tanto con la partición es inestable; repetir con varias semillas o cross-validation mide esa variación."
         }
       ]
     },
     {
       "id": "nota-prensa",
       "tipo_interaccion": "eleccion_unica",
-      "enunciado": "La revisión muestra que el modelo detecta 4 de cada 10 estudiantes que abandonan, con bastantes falsas alarmas. ¿Qué recomiendas para la nota de prensa?",
+      "enunciado": "El modelo detecta 4 de cada 10 abandonos, con muchas falsas alarmas. ¿Qué recomiendas?",
       "opciones": [
         {
           "id": "exploratorio",
-          "texto": "Publicarlo como estudio exploratorio, con la línea base y las limitaciones, sin usar el modelo aún para decidir sobre estudiantes.",
+          "texto": "Publicar como estudio exploratorio, con baseline y limitaciones.",
           "pesos": { "research": 1 },
           "nivel": 5,
           "feedback": "Honestidad con pergamino y sello: resultados con su letra pequeña.",
@@ -161,7 +168,7 @@
         },
         {
           "id": "postergar",
-          "texto": "Postergar la nota hasta tener un piloto con validación temporal y un protocolo de uso acordado con la universidad.",
+          "texto": "Postergar la nota hasta validar con un piloto real.",
           "pesos": { "research": 1, "data_sci": 0.5 },
           "nivel": 4,
           "feedback": "Paciencia de alquimista: la poción aún no reposa.",
@@ -169,19 +176,19 @@
         },
         {
           "id": "reportar-f1",
-          "texto": "Reportar el F1 en lugar de la exactitud y mantener la fecha.",
+          "texto": "Reportar F1 en vez de accuracy y mantener la fecha.",
           "pesos": { "data_sci": 1 },
           "nivel": 3,
           "feedback": "Cambias de balanza y sigues con la agenda.",
-          "justificacion": "Corrige la métrica engañosa, pero no aborda los límites ni el riesgo de uso prematuro."
+          "justificacion": "Corrige la métrica engañosa, pero no aborda los límites ni el riesgo de un uso prematuro."
         },
         {
           "id": "subir-umbral",
-          "texto": "Ajustar el umbral para que el modelo alerte más y anunciar la sensibilidad mejorada.",
+          "texto": "Bajar el umbral de alerta y anunciar un recall más alto.",
           "pesos": { "data_sci": 1 },
           "nivel": 2,
           "feedback": "Más campanas sonando en la torre.",
-          "justificacion": "Sube la sensibilidad a costa de muchas más falsas alarmas; presentado solo, sobrevende el resultado."
+          "justificacion": "Sube el recall a costa de muchas más falsas alarmas; presentado solo, sobrevende el resultado."
         }
       ]
     }

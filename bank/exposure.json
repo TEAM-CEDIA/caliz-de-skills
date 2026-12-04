@@ -1,6 +1,6 @@
 {
   "$comment": "Pesos de exposición estáticos (spec §4.2): fracción de sesiones simuladas, sin pesos previos, en que aparece cada escenario. Desempate «menos usado» de crearSesion (por tramos de 0,5× la media). Generado con npm run bank:validate -- --actualizar-exposicion; no editar a mano.",
-  "banco_version": "0.1.0",
+  "banco_version": "0.2.0",
   "sesiones": 0,
   "exposicion": {
     "desercion-94": 0,

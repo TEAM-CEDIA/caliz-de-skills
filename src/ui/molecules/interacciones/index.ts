@@ -1,5 +1,8 @@
+export { Armar } from './Armar';
+export { Conectar } from './Conectar';
 export { EleccionUnica } from './EleccionUnica';
 export { ElegirK } from './ElegirK';
+export { Insertar } from './Insertar';
 export { MejorPeor } from './MejorPeor';
 export { Ordenar, Secuenciar } from './ListaOrdenable';
 export { Presupuesto } from './Presupuesto';

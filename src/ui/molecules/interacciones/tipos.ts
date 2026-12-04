@@ -1,7 +1,7 @@
 import type { Nodo } from '../../../domain/bank.schema';
 import type { Seleccion } from '../../../domain/tipos';
 
-/** Contrato común de las 7 interacciones. Siempre hay un botón Confirmar explícito. */
+/** Contrato común de las 10 interacciones. Siempre hay un botón Confirmar explícito. */
 export interface PropsInteraccion {
   nodo: Nodo;
   onConfirmar: (seleccion: Seleccion) => void;
