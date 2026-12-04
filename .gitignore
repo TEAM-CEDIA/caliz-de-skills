@@ -10,3 +10,5 @@ test-results/
 .claude/
 # Copia de trabajo del informe (canónico: docs/01-investigacion.md)
 reports/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
