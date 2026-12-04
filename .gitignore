@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.log
+.env*
+.DS_Store
+# Claude Code local state
+.claude/
+# Copia de trabajo del informe (canónico: docs/01-investigacion.md)
+reports/
